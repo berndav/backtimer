@@ -1,0 +1,49 @@
+#include <QColor>
+#include <QGuiApplication>
+#include <QPalette>
+#include <QQmlApplicationEngine>
+#include <QQuickStyle>
+
+static QPalette darkPalette()
+{
+    const QColor window(0x1c, 0x1f, 0x23);
+    const QColor base(0x15, 0x17, 0x1a);
+    const QColor text(0xe8, 0xea, 0xed);
+    const QColor disabled(0x6b, 0x72, 0x7b);
+
+    QPalette p;
+    p.setColor(QPalette::Window, window);
+    p.setColor(QPalette::WindowText, text);
+    p.setColor(QPalette::Base, base);
+    p.setColor(QPalette::AlternateBase, QColor(0x20, 0x24, 0x29));
+    p.setColor(QPalette::Text, text);
+    p.setColor(QPalette::Button, QColor(0x2a, 0x2f, 0x35));
+    p.setColor(QPalette::ButtonText, text);
+    p.setColor(QPalette::Highlight, QColor(0x3d, 0x7b, 0xd9));
+    p.setColor(QPalette::HighlightedText, Qt::white);
+    p.setColor(QPalette::ToolTipBase, QColor(0x2a, 0x2f, 0x35));
+    p.setColor(QPalette::ToolTipText, text);
+    p.setColor(QPalette::PlaceholderText, disabled);
+    p.setColor(QPalette::Disabled, QPalette::Text, disabled);
+    p.setColor(QPalette::Disabled, QPalette::ButtonText, disabled);
+    p.setColor(QPalette::Disabled, QPalette::WindowText, disabled);
+    return p;
+}
+
+int main(int argc, char *argv[])
+{
+    QGuiApplication app(argc, argv);
+    QGuiApplication::setApplicationName(QStringLiteral("Backtimer"));
+    QGuiApplication::setOrganizationName(QStringLiteral("Backtimer"));
+
+    QQuickStyle::setStyle(QStringLiteral("Fusion"));
+    QGuiApplication::setPalette(darkPalette());
+
+    QQmlApplicationEngine engine;
+    QObject::connect(
+        &engine, &QQmlApplicationEngine::objectCreationFailed, &app,
+        [] { QCoreApplication::exit(-1); }, Qt::QueuedConnection);
+    engine.loadFromModule("Backtimer", "Main");
+
+    return app.exec();
+}

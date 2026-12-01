@@ -1,0 +1,6 @@
+<RCC>
+  <qresource prefix="/qt/qml/Backtimer">
+    <file alias="qmldir">/Users/davidbernstein/Library/Mobile Documents/com~apple~CloudDocs/Documents/_PROJECTS/Qt/backtimer/build-Backtimer-GCC-Debug/Backtimer/qmldir</file>
+  </qresource>
+</RCC>
+

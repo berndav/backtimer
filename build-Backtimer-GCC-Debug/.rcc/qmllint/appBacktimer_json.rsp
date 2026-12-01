@@ -1,0 +1,32 @@
+--bare
+-I
+/Users/davidbernstein/Library/Mobile Documents/com~apple~CloudDocs/Documents/_PROJECTS/Qt/backtimer/build-Backtimer-GCC-Debug
+-I
+/Users/davidbernstein/Library/Mobile Documents/com~apple~CloudDocs/Documents/_PROJECTS/Qt/backtimer/build-Backtimer-GCC-Debug/Backtimer
+-I
+/Users/davidbernstein/Library/Mobile Documents/com~apple~CloudDocs/Documents/_PROJECTS/Qt/backtimer/build-Backtimer-GCC-Debug
+-I
+/Users/davidbernstein/Qt/6.10.2/macos/qml
+--resource
+/Users/davidbernstein/Library/Mobile Documents/com~apple~CloudDocs/Documents/_PROJECTS/Qt/backtimer/build-Backtimer-GCC-Debug/.qt/rcc/qmake_Backtimer.qrc
+--resource
+/Users/davidbernstein/Library/Mobile Documents/com~apple~CloudDocs/Documents/_PROJECTS/Qt/backtimer/build-Backtimer-GCC-Debug/.qt/rcc/appBacktimer_raw_qml_0.qrc
+/Users/davidbernstein/Library/Mobile Documents/com~apple~CloudDocs/Documents/_PROJECTS/Qt/backtimer/Main.qml
+/Users/davidbernstein/Library/Mobile Documents/com~apple~CloudDocs/Documents/_PROJECTS/Qt/backtimer/Theme.qml
+/Users/davidbernstein/Library/Mobile Documents/com~apple~CloudDocs/Documents/_PROJECTS/Qt/backtimer/AppMenuBar.qml
+/Users/davidbernstein/Library/Mobile Documents/com~apple~CloudDocs/Documents/_PROJECTS/Qt/backtimer/FileActions.qml
+/Users/davidbernstein/Library/Mobile Documents/com~apple~CloudDocs/Documents/_PROJECTS/Qt/backtimer/TimingBar.qml
+/Users/davidbernstein/Library/Mobile Documents/com~apple~CloudDocs/Documents/_PROJECTS/Qt/backtimer/InfoBlock.qml
+/Users/davidbernstein/Library/Mobile Documents/com~apple~CloudDocs/Documents/_PROJECTS/Qt/backtimer/TimeField.qml
+/Users/davidbernstein/Library/Mobile Documents/com~apple~CloudDocs/Documents/_PROJECTS/Qt/backtimer/CellField.qml
+/Users/davidbernstein/Library/Mobile Documents/com~apple~CloudDocs/Documents/_PROJECTS/Qt/backtimer/DigitEntryField.qml
+/Users/davidbernstein/Library/Mobile Documents/com~apple~CloudDocs/Documents/_PROJECTS/Qt/backtimer/BigTimerPanel.qml
+/Users/davidbernstein/Library/Mobile Documents/com~apple~CloudDocs/Documents/_PROJECTS/Qt/backtimer/PadDisplay.qml
+/Users/davidbernstein/Library/Mobile Documents/com~apple~CloudDocs/Documents/_PROJECTS/Qt/backtimer/CurrentItemBar.qml
+/Users/davidbernstein/Library/Mobile Documents/com~apple~CloudDocs/Documents/_PROJECTS/Qt/backtimer/RundownView.qml
+/Users/davidbernstein/Library/Mobile Documents/com~apple~CloudDocs/Documents/_PROJECTS/Qt/backtimer/RundownHeader.qml
+/Users/davidbernstein/Library/Mobile Documents/com~apple~CloudDocs/Documents/_PROJECTS/Qt/backtimer/HeaderLabel.qml
+/Users/davidbernstein/Library/Mobile Documents/com~apple~CloudDocs/Documents/_PROJECTS/Qt/backtimer/RundownDelegate.qml
+/Users/davidbernstein/Library/Mobile Documents/com~apple~CloudDocs/Documents/_PROJECTS/Qt/backtimer/TransportBar.qml
+--json
+/Users/davidbernstein/Library/Mobile Documents/com~apple~CloudDocs/Documents/_PROJECTS/Qt/backtimer/build-Backtimer-GCC-Debug/appBacktimer_qmllint.json

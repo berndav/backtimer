@@ -1,0 +1,96 @@
+#pragma once
+
+#include <QDateTime>
+#include <QElapsedTimer>
+#include <QObject>
+#include <QPersistentModelIndex>
+#include <QPointer>
+#include <QTimer>
+#include <QtQml/qqmlregistration.h>
+
+#include "rundownmodel.h"
+
+// Drives the live side of the show: time of day, which item is on air,
+// time remaining on it, and the (planned or live) pad.
+class ShowClock : public QObject
+{
+    Q_OBJECT
+    QML_ELEMENT
+
+    Q_PROPERTY(RundownModel *rundown READ rundown WRITE setRundown NOTIFY rundownChanged)
+    Q_PROPERTY(bool running READ isRunning NOTIFY runningChanged)
+    Q_PROPERTY(int currentIndex READ currentIndex NOTIFY currentIndexChanged)
+
+    Q_PROPERTY(QString currentNumber READ currentNumber NOTIFY currentItemChanged)
+    Q_PROPERTY(QString currentDescription READ currentDescription NOTIFY currentItemChanged)
+    Q_PROPERTY(QString currentLengthText READ currentLengthText NOTIFY currentItemChanged)
+    Q_PROPERTY(bool currentBigTimer READ currentBigTimer NOTIFY currentItemChanged)
+    Q_PROPERTY(bool hasNext READ hasNext NOTIFY currentItemChanged)
+    Q_PROPERTY(QString nextNumber READ nextNumber NOTIFY currentItemChanged)
+    Q_PROPERTY(QString nextDescription READ nextDescription NOTIFY currentItemChanged)
+    Q_PROPERTY(QString nextLengthText READ nextLengthText NOTIFY currentItemChanged)
+
+    Q_PROPERTY(QString timeOfDay READ timeOfDay NOTIFY ticked)
+    Q_PROPERTY(qint64 remainingMs READ remainingMs NOTIFY ticked)
+    Q_PROPERTY(QString remainingText READ remainingText NOTIFY ticked)
+    Q_PROPERTY(bool overrun READ isOverrun NOTIFY ticked)
+    Q_PROPERTY(int padSeconds READ padSeconds NOTIFY ticked)
+    Q_PROPERTY(QString padText READ padText NOTIFY ticked)
+    Q_PROPERTY(QString projectedEndText READ projectedEndText NOTIFY ticked)
+
+public:
+    explicit ShowClock(QObject *parent = nullptr);
+
+    RundownModel *rundown() const { return m_rundown; }
+    void setRundown(RundownModel *rundown);
+
+    bool isRunning() const { return m_running; }
+    int currentIndex() const { return m_current.isValid() ? m_current.row() : -1; }
+
+    QString currentNumber() const;
+    QString currentDescription() const;
+    QString currentLengthText() const;
+    bool currentBigTimer() const;
+    bool hasNext() const;
+    QString nextNumber() const;
+    QString nextDescription() const;
+    QString nextLengthText() const;
+
+    QString timeOfDay() const;
+    qint64 remainingMs() const;
+    QString remainingText() const;
+    bool isOverrun() const;
+    int padSeconds() const;
+    QString padText() const;
+    QString projectedEndText() const;
+
+    Q_INVOKABLE void start(int fromRow = 0);
+    Q_INVOKABLE void stop();
+    Q_INVOKABLE void toggle(int fromRow);
+    Q_INVOKABLE void next();
+    Q_INVOKABLE void backup();
+
+signals:
+    void rundownChanged();
+    void runningChanged();
+    void currentIndexChanged();
+    void currentItemChanged();
+    void ticked();
+
+private:
+    void onTick();
+    void setCurrentRow(int row);
+    void setRunning(bool running);
+    void emitCurrent();
+    const ShowItem *itemAt(int row) const;
+    QDateTime projectedEnd() const;
+    QDateTime showEnd() const;
+
+    QPointer<RundownModel> m_rundown;
+    QPersistentModelIndex m_current;
+    QElapsedTimer m_itemTimer;
+    QTimer m_ticker;
+    QDateTime m_now;
+    bool m_running = false;
+    int m_removedRow = -1;
+};

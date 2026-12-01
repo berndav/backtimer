@@ -1,0 +1,35 @@
+pragma Singleton
+import QtQuick
+
+QtObject {
+    readonly property color background: "#121417"
+    readonly property color panel: "#1c1f23"
+    readonly property color panelAlt: "#202429"
+    readonly property color header: "#2a2f35"
+    readonly property color border: "#363c44"
+    readonly property color text: "#e8eaed"
+    readonly property color textDim: "#8b929b"
+    readonly property color selected: "#22364f"
+    readonly property color editing: "#7fb3ff"
+    readonly property color onAir: "#c62828"
+    readonly property color onAirSoft: "#3d1a1a"
+    readonly property color under: "#f2b134"
+    readonly property color over: "#ff5252"
+    readonly property color onTime: "#4caf50"
+    readonly property color startButton: "#2e7d32"
+    readonly property color stopButton: "#c62828"
+
+    readonly property string monoFont: Qt.platform.os === "windows" ? "Consolas"
+                                     : Qt.platform.os === "osx" ? "Menlo"
+                                     : "DejaVu Sans Mono"
+
+    readonly property int spacing: 8
+    readonly property int cellPadding: 6
+    readonly property int rowHeight: 38
+
+    // Column widths shared by the header, the rows and the on-air bar
+    readonly property int colNumber: 70
+    readonly property int colLength: 96
+    readonly property int colBacktime: 120
+    readonly property int colBig: 84
+}

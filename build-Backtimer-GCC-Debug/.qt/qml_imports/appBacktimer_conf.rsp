@@ -1,0 +1,14 @@
+-rootPath
+/Users/davidbernstein/Library/Mobile Documents/com~apple~CloudDocs/Documents/_PROJECTS/Qt/backtimer
+-cmake-output
+-output-file
+/Users/davidbernstein/Library/Mobile Documents/com~apple~CloudDocs/Documents/_PROJECTS/Qt/backtimer/build-Backtimer-GCC-Debug/.qt/qml_imports/appBacktimer_conf.cmake
+-importPath
+/Users/davidbernstein/Library/Mobile Documents/com~apple~CloudDocs/Documents/_PROJECTS/Qt/backtimer/build-Backtimer-GCC-Debug
+-importPath
+/Users/davidbernstein/Library/Mobile Documents/com~apple~CloudDocs/Documents/_PROJECTS/Qt/backtimer/build-Backtimer-GCC-Debug/Backtimer
+-importPath
+/Users/davidbernstein/Qt/6.10.2/macos/qml
+-qrcFiles
+/Users/davidbernstein/Library/Mobile Documents/com~apple~CloudDocs/Documents/_PROJECTS/Qt/backtimer/build-Backtimer-GCC-Debug/.qt/rcc/qmake_Backtimer.qrc
+/Users/davidbernstein/Library/Mobile Documents/com~apple~CloudDocs/Documents/_PROJECTS/Qt/backtimer/build-Backtimer-GCC-Debug/.qt/rcc/appBacktimer_raw_qml_0.qrc

@@ -1,0 +1,14 @@
+-I
+/Users/davidbernstein/Library/Mobile Documents/com~apple~CloudDocs/Documents/_PROJECTS/Qt/backtimer/build-Backtimer-GCC-Debug
+-I
+/Users/davidbernstein/Library/Mobile Documents/com~apple~CloudDocs/Documents/_PROJECTS/Qt/backtimer/build-Backtimer-GCC-Debug/Backtimer
+-I
+/Users/davidbernstein/Library/Mobile Documents/com~apple~CloudDocs/Documents/_PROJECTS/Qt/backtimer/build-Backtimer-GCC-Debug
+-I
+/Users/davidbernstein/Qt/6.10.2/macos/qml
+--resource
+/Users/davidbernstein/Library/Mobile Documents/com~apple~CloudDocs/Documents/_PROJECTS/Qt/backtimer/build-Backtimer-GCC-Debug/.qt/rcc/qmake_Backtimer.qrc
+--resource
+/Users/davidbernstein/Library/Mobile Documents/com~apple~CloudDocs/Documents/_PROJECTS/Qt/backtimer/build-Backtimer-GCC-Debug/.qt/rcc/appBacktimer_raw_qml_0.qrc
+--module
+Backtimer

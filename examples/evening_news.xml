@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<show start="18:00:00" end="18:30:00">
+    <item number="1" length="00:30" bigTimer="true">Opening titles</item>
+    <item number="2" length="01:30" bigTimer="false">Headlines</item>
+    <item number="3" length="03:45" bigTimer="true">Lead story – package</item>
+    <item number="4" length="02:30" bigTimer="false">Live cross to reporter</item>
+    <item number="5" length="02:15" bigTimer="false">Story 2 – VO/SOT</item>
+    <item number="6" length="02:30" bigTimer="true">Ad break 1</item>
+    <item number="7" length="04:00" bigTimer="false">Sport</item>
+    <item number="8" length="02:30" bigTimer="false">Weather</item>
+    <item number="9" length="02:00" bigTimer="true">Ad break 2</item>
+    <item number="10" length="05:00" bigTimer="false">Feature interview</item>
+    <item number="11" length="00:40" bigTimer="true">Closing titles</item>
+</show>

@@ -1,0 +1,20 @@
+# Build output
+build/
+build-*/
+out/
+
+# Qt Creator per-user settings
+CMakeLists.txt.user
+CMakeLists.txt.user.*
+*.autosave
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake-build-*/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
