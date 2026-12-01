@@ -20,7 +20,7 @@ Or open `CMakeLists.txt` in Qt Creator and press Run.
 | Area | What it shows |
 |---|---|
 | Large timer (left) | Big countdown for the on-air item, shown only when that item's **Big timer** box is ticked. Turns amber in the last 10 s and red when overrunning (counts up as `+mm:ss`) |
-| Timing box (middle) | **Show start** over **Show end** entry fields (HH:mm:ss) on the left; time of day over **Time to show** / **Time to end** on the right (blank after the show) |
+| Timing box (middle) | **Show start** over **Show end** entry fields (HH:mm:ss) on the left; time of day over **Time to show** / **Time to end** on the right; after the end, **Time past end** in red while the rundown is still running, otherwise blank |
 | Pad (right) | Large pad display, amber when under, red when over, with the projected end time |
 | On-air line | The current item on the same columns as the list, with live time remaining |
 | Rundown | Header bar, then the editable items: number, description, length (mm:ss, or h:mm:ss from an hour up), backtime, big-timer checkbox |

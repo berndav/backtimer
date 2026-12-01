@@ -44,9 +44,10 @@ public:
     // What the "time to" clock is counting down to, by the wall clock
     // (independent of whether the rundown is running).
     enum TimeToMode {
-        NoTimeTo,   // show is over
-        TimeToShow, // before the show start
-        TimeToEnd,  // between show start and end
+        NoTimeTo,    // show is over (and the rundown is not running)
+        TimeToShow,  // before the show start
+        TimeToEnd,   // between show start and end
+        TimePastEnd, // past the end while the rundown is still running
     };
     Q_ENUM(TimeToMode)
 

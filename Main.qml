@@ -54,9 +54,15 @@ ApplicationWindow {
         spacing: 10
 
         BigTimerPanel {
+            id: bigTimerPanel
             Layout.fillWidth: true
             rundown: showRundown
             clock: showClock
+            // Tab order: show start, show end, then each item length, wrapping round.
+            onTimingTabbedOut: forward => {
+                if (!rundownView.enterLengths(forward))
+                    bigTimerPanel.enterTiming(forward)
+            }
         }
 
         CurrentItemBar {
@@ -70,6 +76,7 @@ ApplicationWindow {
             Layout.fillHeight: true
             rundown: showRundown
             clock: showClock
+            onLengthsTabbedOut: forward => bigTimerPanel.enterTiming(forward)
         }
 
         TransportBar {

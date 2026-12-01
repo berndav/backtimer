@@ -22,6 +22,7 @@ Rectangle {
         }
         HeaderLabel {
             Layout.preferredWidth: Theme.colLength
+            rightPadding: Theme.cellPadding + Theme.calcZone
             horizontalAlignment: Text.AlignRight
             text: qsTr("LENGTH")
         }

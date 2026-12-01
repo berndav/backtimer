@@ -11,6 +11,11 @@ ColumnLayout {
     property string value
 
     signal edited(string time)
+    signal tabbedOut(bool forward)
+
+    function enter(forward) {
+        field.enter(forward)
+    }
 
     spacing: 2
 
@@ -23,6 +28,7 @@ ColumnLayout {
     }
 
     DigitEntryField {
+        id: field
         Layout.preferredWidth: 168
         sourceText: root.value
         minDigits: 6
@@ -34,7 +40,8 @@ ColumnLayout {
         horizontalAlignment: TextInput.AlignHCenter
         ToolTip.visible: hovered
         ToolTip.delay: 800
-        ToolTip.text: qsTr("Type digits; they fill from the right (e.g. 183000 = 18:30:00).\nOr click hours, minutes or seconds and use Up/Down, the wheel or the arrows.")
+        ToolTip.text: qsTr("Click hours, minutes or seconds (or Tab in) to type into that part; Up/Down, the wheel or the arrows step it.\nClick right of the seconds to type digits that fill from the right (183000 = 18:30:00).")
         onCommitted: entered => root.edited(entered)
+        onTabbedOut: forward => root.tabbedOut(forward)
     }
 }

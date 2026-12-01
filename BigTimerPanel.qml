@@ -11,6 +11,12 @@ Item {
     required property Rundown rundown
     required property ShowClock clock
 
+    signal timingTabbedOut(bool forward)
+
+    function enterTiming(forward) {
+        timingBox.enter(forward)
+    }
+
     readonly property bool showBig: clock.running && clock.currentBigTimer
     readonly property color countdownColor: clock.overrun ? Theme.over
                                           : clock.remainingMs < 10000 ? Theme.under
@@ -86,6 +92,7 @@ Item {
             Layout.fillHeight: true
             rundown: root.rundown
             clock: root.clock
+            onTabbedOut: forward => root.timingTabbedOut(forward)
         }
 
         PadDisplay {

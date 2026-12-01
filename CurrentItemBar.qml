@@ -49,7 +49,7 @@ Rectangle {
 
         Label {
             Layout.preferredWidth: Theme.colLength
-            rightPadding: Theme.cellPadding
+            rightPadding: Theme.cellPadding + Theme.calcZone
             horizontalAlignment: Text.AlignRight
             text: root.clock.currentLengthText
             color: Theme.textDim

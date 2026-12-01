@@ -26,6 +26,10 @@ QtObject {
     readonly property int spacing: 8
     readonly property int cellPadding: 6
     readonly property int rowHeight: 38
+    // Extra right padding on time fields: clicking there (right of the last
+    // digit) starts calculator-style entry. Length labels use it too so the
+    // length column lines up.
+    readonly property int calcZone: 10
 
     // Column widths shared by the header, the rows and the on-air bar
     readonly property int colNumber: 70

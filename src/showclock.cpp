@@ -254,7 +254,8 @@ QDateTime ShowClock::showEnd() const
 // Works out which show occurrence matters now. If now is inside one (yesterday's,
 // today's or tomorrow's, so shows crossing midnight work), count down to its end.
 // Otherwise use the occurrence whose start is nearest to now: count down to it if
-// it is still ahead, or show nothing if it has already finished.
+// it is still ahead. If it has already finished, count up from its end while the
+// rundown is still running, or show nothing once it has stopped.
 ShowClock::TimeToMode ShowClock::timeTo(QDateTime *target) const
 {
     if (!m_rundown)
@@ -280,6 +281,10 @@ ShowClock::TimeToMode ShowClock::timeTo(QDateTime *target) const
         *target = nearest;
         return TimeToShow;
     }
+    if (m_running) {
+        *target = nearest.addSecs(slot);
+        return TimePastEnd;
+    }
     return NoTimeTo;
 }
 
@@ -292,8 +297,11 @@ ShowClock::TimeToMode ShowClock::timeToMode() const
 QString ShowClock::timeToText() const
 {
     QDateTime target;
-    if (timeTo(&target) == NoTimeTo)
+    const TimeToMode mode = timeTo(&target);
+    if (mode == NoTimeTo)
         return QString();
+    if (mode == TimePastEnd) // counts up, no sign, like an item overrun
+        return TimeUtil::formatSpan(target.msecsTo(m_now) / 1000);
     const qint64 ms = m_now.msecsTo(target);
     return TimeUtil::formatSpan((ms + 999) / 1000); // round up, like the item countdown
 }

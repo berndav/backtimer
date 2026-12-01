@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -11,6 +13,33 @@ ColumnLayout {
     required property ShowClock clock
 
     readonly property int selectedRow: list.currentIndex
+
+    // Tab moves down the item lengths only; past the first or last it leaves.
+    signal lengthsTabbedOut(bool forward)
+
+    function enterLengths(forward) {
+        if (root.rundown.count === 0)
+            return false
+        return root.focusLength(forward ? 0 : root.rundown.count - 1, forward)
+    }
+
+    function focusLength(row, forward) {
+        list.currentIndex = row
+        list.positionViewAtIndex(row, ListView.Contain)
+        const item = list.itemAtIndex(row) as RundownDelegate
+        if (!item)
+            return false
+        item.focusLength(forward)
+        return true
+    }
+
+    function tabFromLength(row, forward) {
+        const next = row + (forward ? 1 : -1)
+        if (next < 0 || next >= root.rundown.count)
+            root.lengthsTabbedOut(forward)
+        else
+            root.focusLength(next, forward)
+    }
 
     function addItem() {
         list.currentIndex = root.rundown.appendItem()
@@ -63,9 +92,11 @@ ColumnLayout {
         ScrollBar.vertical: ScrollBar {}
 
         delegate: RundownDelegate {
+            id: rowDelegate
             width: list.width
             rundown: root.rundown
             onAirIndex: root.clock.currentIndex
+            onLengthTabbedOut: forward => root.tabFromLength(rowDelegate.index, forward)
         }
     }
 

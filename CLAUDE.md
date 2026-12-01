@@ -26,7 +26,7 @@ QML module URI is `Backtimer`. QML files live at the project root, C++ in `src/`
 ### Window layout, top to bottom
 
 1. `BigTimerPanel`: large countdown on the left (only while the on-air item has Big timer ticked; otherwise a placeholder box keeps the space), `TimingBox` in the middle, `PadDisplay` on the right.
-   - `TimingBox` has two columns: Show start over Show end (`TimeField`) on the left, time of day over "Time to show" / "Time to end" on the right. The time-to clock follows the wall clock, not the transport (`ShowClock::timeToMode` / `timeToText`), and is blank after the show's end.
+   - `TimingBox` has two columns: Show start over Show end (`TimeField`) on the left, time of day over "Time to show" / "Time to end" on the right. The time-to clock follows the wall clock (`ShowClock::timeToMode` / `timeToText`). After the show's end it shows "Time past end" in red, counting up with no sign, while the rundown is still running, and is blank once it has stopped.
 2. `CurrentItemBar`: the on-air item on its own line, aligned to the list columns, with live remaining time.
 3. `RundownView`: `RundownHeader` + `ListView` of `RundownDelegate` + edit buttons (Add, Insert Above, Delete, Move Up/Down, Renumber).
 4. `TransportBar`: Start/Stop (F5), Backup (F6), Next Item (F7).
@@ -46,19 +46,30 @@ Menus and keyboard shortcuts are in `AppMenuBar.qml`. File dialogs and the unsav
 
 ## Time entry (deliberate UX decision)
 
-`DigitEntryField.qml` is used for item lengths and for show start/end. It is calculator-style, right-to-left entry:
+`DigitEntryField.qml` is used for item lengths and for show start/end. It has two modes.
 
-- Digits enter at the right and push earlier digits left across the colons: typing `1`, `1`, `0` shows `00:01`, `00:11`, `01:10`.
-- Overflowing fields are normalised on commit, in C++ (`TimeUtil::parseFields`): `70` shows as `00:70` and commits as `01:10`. `177000` commits as 18:10:00.
-- First digit typed replaces the old value. Backspace removes the rightmost digit, Delete clears to zero, Enter or focus-out commits, Esc cancels, Tab moves on (and commits).
-- Lengths: `minDigits 4` (mm:ss), up to 6 digits (h:mm:ss). The model shows and saves lengths as `mm:ss` under an hour and `h:mm:ss` from an hour up (`TimeUtil::formatLength`), so 75 minutes is `1:15:00`. Start/end: 6 digits, must be under 24 h or the old value comes back.
-- Uncommitted text is drawn in `Theme.editing` (blue).
-- `TextInput::positionToRectangle()` returns coordinates without the field's padding (`cursorRectangle` and `positionAt()` do include it), so add `leftPadding`/`topPadding` when placing anything from it.
-- Spinbox stepping is added on top of digit entry, not instead of it. Clicking picks the section to step (hours, minutes or seconds), underlined while focused; Left/Right also move between sections. Up/Down, the ▲▼ buttons (hold to repeat) or the mouse wheel step it. Stepped values are uncommitted (blue) like typed ones, and the next digit typed replaces them.
-  - The wheel works only while the field has focus, so scrolling the rundown can never change a value.
-  - Lengths default to the seconds section and clamp at 0 and 23:59:59. Start/end (`wrapDay`) default to minutes and wrap round midnight.
-  - The ▲▼ buttons are always shown on start/end, and on a length only while its row is selected. They use `Qt.NoFocus` and give the field focus before stepping.
+**Section mode** is entered by clicking on the hh, mm or ss digits, or by tabbing into the field. The section is shown as the text selection (`Theme.editing` background). Typing changes only that section: each digit enters at its right and pushes its most significant digit out (`30`, type `4` → `04`, type `5` → `45`). Backspace shifts the section right (`45` → `04`); Delete sets it to `00`.
+
+**Calculator mode** is entered only by clicking to the right of the last seconds digit (the `Theme.calcZone` padding), or Right from the seconds section. Digits enter at the right of the whole value and push earlier digits left across the colons: typing `1`, `1`, `0` shows `00:01`, `00:11`, `01:10`. The first digit typed replaces the old value; Backspace removes the rightmost digit, Delete clears to zero.
+
+In both modes:
+
+- Overflowing fields are normalised on commit, in C++ (`TimeUtil::parseFields`): `00:70` commits as `01:10`, `17:70:00` as 18:10:00.
+- Enter or focus-out commits, Esc cancels. Uncommitted text is drawn in `Theme.editing` (blue).
+- Up/Down, the ▲▼ buttons (hold to repeat) or the mouse wheel step the current section, carrying into the next one. From calculator mode they switch to section mode on `defaultSection` (lengths: ss; start/end: mm). The wheel works only while the field has focus, so scrolling the rundown can never change a value. Lengths clamp at 0 and 23:59:59; start/end (`wrapDay`) wrap round midnight.
+- Left/Right move between sections.
+- The ▲▼ buttons are always shown on start/end, and on a length only while its row is selected. They use `Qt.NoFocus` and give the field focus before stepping.
 - All key presses are handled in `Keys.onPressed` so the TextInput never edits text itself.
+
+**Tab order**: Tab moves hh → mm → ss within a field, then to the next field: Show start → Show end → each item length down the rundown → back to Show start. Shift+Tab goes the opposite way and enters a field on its seconds. Tab from a time field skips the number and description cells. Each `DigitEntryField` emits `tabbedOut(forward)` past its last (or first) section and has `enter(forward)`; `TimingBox`, `BigTimerPanel` and `RundownView` pass these up and `Main.qml` joins the two ends.
+
+Lengths: `minDigits 4` (mm:ss), up to 6 digits (h:mm:ss). The model shows and saves lengths as `mm:ss` under an hour and `h:mm:ss` from an hour up (`TimeUtil::formatLength`), so 75 minutes is `1:15:00`. Start/end: 6 digits, must be under 24 h or the old value comes back.
+
+Implementation notes:
+
+- `TextInput::positionToRectangle()` returns coordinates without the field's padding (`cursorRectangle` and `positionAt()` do include it), so add `leftPadding`/`topPadding` when placing anything from it.
+- `TextField` emits `pressed` before its own mouse handling moves the cursor, so the section selection is applied with `Qt.callLater`.
+- `focusReason` is already set when `onActiveFocusChanged` runs (Qt sends the focus event first), which is how a tab-in is told apart from a click.
 
 Number and description cells use `CellField.qml` (ordinary text editing, commit on Enter or focus-out, Esc reverts).
 
