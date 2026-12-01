@@ -22,6 +22,19 @@ inline QString formatMinSec(qint64 secs, bool withSign = false)
     return s;
 }
 
+// Item lengths and countdowns: "mm:ss" under an hour, "h:mm:ss" from an hour up
+// (so 75 minutes is 1:15:00, not 75:00). Never negative; callers add any sign.
+inline QString formatLength(qint64 secs)
+{
+    const qint64 a = secs < 0 ? -secs : secs;
+    if (a < 3600)
+        return formatMinSec(a);
+    return QStringLiteral("%1:%2:%3")
+        .arg(a / 3600)
+        .arg((a % 3600) / 60, 2, 10, QLatin1Char('0'))
+        .arg(a % 60, 2, 10, QLatin1Char('0'));
+}
+
 // "h:mm:ss" when an hour or more, otherwise "mm:ss". Used for totals and pad.
 inline QString formatSpan(qint64 secs, bool withSign = false)
 {

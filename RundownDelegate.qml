@@ -69,9 +69,11 @@ Rectangle {
             dimmed: root.isDone
             minDigits: 4
             maxDigits: 6
+            spinButtons: true
+            spinButtonsVisible: root.isSelected || activeFocus
             ToolTip.visible: hovered
             ToolTip.delay: 800
-            ToolTip.text: qsTr("Type digits; they fill from the right (110 = 01:10, 70 = 01:10)")
+            ToolTip.text: qsTr("Type digits; they fill from the right (110 = 01:10, 70 = 01:10).\nOr click minutes or seconds and use Up/Down, the wheel or the arrows.")
             onFocusGained: root.select()
             onCommitted: entered => root.rundown.setLengthText(root.index, entered)
         }

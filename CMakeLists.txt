@@ -23,7 +23,7 @@ qt_add_qml_module(appBacktimer
         Theme.qml
         AppMenuBar.qml
         FileActions.qml
-        TimingBar.qml
+        TimingBox.qml
         InfoBlock.qml
         TimeField.qml
         CellField.qml

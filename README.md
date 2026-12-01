@@ -19,11 +19,11 @@ Or open `CMakeLists.txt` in Qt Creator and press Run.
 
 | Area | What it shows |
 |---|---|
-| Timing bar | Time of day, **Show start** and **Show end** entry fields (HH:mm:ss), slot length and items total, spread across the bar |
 | Large timer (left) | Big countdown for the on-air item, shown only when that item's **Big timer** box is ticked. Turns amber in the last 10 s and red when overrunning (counts up as `+mm:ss`) |
+| Timing box (middle) | **Show start** over **Show end** entry fields (HH:mm:ss) on the left; time of day over **Time to show** / **Time to end** on the right (blank after the show) |
 | Pad (right) | Large pad display, amber when under, red when over, with the projected end time |
 | On-air line | The current item on the same columns as the list, with live time remaining |
-| Rundown | Header bar, then the editable items: number, description, length (mm:ss), backtime, big-timer checkbox |
+| Rundown | Header bar, then the editable items: number, description, length (mm:ss, or h:mm:ss from an hour up), backtime, big-timer checkbox |
 | Buttons | **Start/Stop** (F5), **Backup** (F6), **Next Item** (F7) |
 
 The window title shows the loaded file name, with `*` when there are unsaved changes.

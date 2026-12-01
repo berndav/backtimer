@@ -4,10 +4,11 @@ import QtQuick.Layouts
 import Backtimer
 
 // Large countdown for the on-air item (left, only when that item's
-// "Big timer" box is ticked) and the pad (right).
+// "Big timer" box is ticked), show timing (middle) and the pad (right).
 Item {
     id: root
 
+    required property Rundown rundown
     required property ShowClock clock
 
     readonly property bool showBig: clock.running && clock.currentBigTimer
@@ -15,14 +16,14 @@ Item {
                                           : clock.remainingMs < 10000 ? Theme.under
                                           : Theme.text
 
-    implicitHeight: 150
+    implicitHeight: Math.max(150, timingBox.implicitHeight)
 
     RowLayout {
         anchors.fill: parent
         spacing: 12
 
         Item {
-            Layout.preferredWidth: 480
+            Layout.preferredWidth: 420
             Layout.fillHeight: true
 
             Rectangle {
@@ -79,8 +80,12 @@ Item {
             }
         }
 
-        Item {
+        TimingBox {
+            id: timingBox
             Layout.fillWidth: true
+            Layout.fillHeight: true
+            rundown: root.rundown
+            clock: root.clock
         }
 
         PadDisplay {

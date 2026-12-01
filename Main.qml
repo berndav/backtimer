@@ -8,8 +8,8 @@ ApplicationWindow {
 
     property bool closeConfirmed: false
 
-    width: 1240
-    height: 840
+    width: 1280
+    height: 720
     minimumWidth: 1080
     minimumHeight: 620
     visible: true
@@ -53,14 +53,9 @@ ApplicationWindow {
         anchors.margins: 12
         spacing: 10
 
-        TimingBar {
-            Layout.fillWidth: true
-            rundown: showRundown
-            clock: showClock
-        }
-
         BigTimerPanel {
             Layout.fillWidth: true
+            rundown: showRundown
             clock: showClock
         }
 

@@ -146,7 +146,7 @@ QString ShowClock::currentDescription() const
 QString ShowClock::currentLengthText() const
 {
     const ShowItem *it = itemAt(currentIndex());
-    return it ? TimeUtil::formatMinSec(it->seconds) : QString();
+    return it ? TimeUtil::formatLength(it->seconds) : QString();
 }
 
 bool ShowClock::currentBigTimer() const
@@ -175,7 +175,7 @@ QString ShowClock::nextDescription() const
 QString ShowClock::nextLengthText() const
 {
     const ShowItem *it = m_running ? itemAt(currentIndex() + 1) : nullptr;
-    return it ? TimeUtil::formatMinSec(it->seconds) : QString();
+    return it ? TimeUtil::formatLength(it->seconds) : QString();
 }
 
 // --------------------------------------------------------------- timing
@@ -201,8 +201,8 @@ QString ShowClock::remainingText() const
         return QString();
     const qint64 ms = remainingMs();
     if (ms >= 0)
-        return TimeUtil::formatMinSec((ms + 999) / 1000); // count down: 00:00 only when truly done
-    return QStringLiteral("+") + TimeUtil::formatMinSec(-ms / 1000); // overrun counts up
+        return TimeUtil::formatLength((ms + 999) / 1000); // count down: 00:00 only when truly done
+    return QStringLiteral("+") + TimeUtil::formatLength(-ms / 1000); // overrun counts up
 }
 
 bool ShowClock::isOverrun() const
@@ -249,4 +249,51 @@ QDateTime ShowClock::showEnd() const
     else if (diff > 12 * 3600)
         end = end.addDays(-1);
     return end;
+}
+
+// Works out which show occurrence matters now. If now is inside one (yesterday's,
+// today's or tomorrow's, so shows crossing midnight work), count down to its end.
+// Otherwise use the occurrence whose start is nearest to now: count down to it if
+// it is still ahead, or show nothing if it has already finished.
+ShowClock::TimeToMode ShowClock::timeTo(QDateTime *target) const
+{
+    if (!m_rundown)
+        return NoTimeTo;
+    const QTime startTime = m_rundown->startTime();
+    QTime endTime = m_rundown->endTime();
+    qint64 slot = startTime.secsTo(endTime);
+    if (slot <= 0)
+        slot += 24 * 3600; // end at or before start: crosses midnight
+
+    QDateTime nearest;
+    for (int day = -1; day <= 1; ++day) {
+        const QDateTime start(m_now.date().addDays(day), startTime);
+        const QDateTime end = start.addSecs(slot);
+        if (m_now >= start && m_now < end) {
+            *target = end;
+            return TimeToEnd;
+        }
+        if (!nearest.isValid() || qAbs(m_now.msecsTo(start)) < qAbs(m_now.msecsTo(nearest)))
+            nearest = start;
+    }
+    if (nearest > m_now) {
+        *target = nearest;
+        return TimeToShow;
+    }
+    return NoTimeTo;
+}
+
+ShowClock::TimeToMode ShowClock::timeToMode() const
+{
+    QDateTime target;
+    return timeTo(&target);
+}
+
+QString ShowClock::timeToText() const
+{
+    QDateTime target;
+    if (timeTo(&target) == NoTimeTo)
+        return QString();
+    const qint64 ms = m_now.msecsTo(target);
+    return TimeUtil::formatSpan((ms + 999) / 1000); // round up, like the item countdown
 }

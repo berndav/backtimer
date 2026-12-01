@@ -57,7 +57,7 @@ QVariant RundownModel::data(const QModelIndex &index, int role) const
     case SecondsRole:
         return it.seconds;
     case LengthTextRole:
-        return TimeUtil::formatMinSec(it.seconds);
+        return TimeUtil::formatLength(it.seconds);
     case BigTimerRole:
         return it.bigTimer;
     case BacktimeRole:
@@ -438,7 +438,7 @@ bool RundownModel::writeFile(const QString &path)
     for (const ShowItem &it : std::as_const(m_items)) {
         xml.writeStartElement(QStringLiteral("item"));
         xml.writeAttribute(QStringLiteral("number"), it.number);
-        xml.writeAttribute(QStringLiteral("length"), TimeUtil::formatMinSec(it.seconds));
+        xml.writeAttribute(QStringLiteral("length"), TimeUtil::formatLength(it.seconds));
         xml.writeAttribute(QStringLiteral("bigTimer"), it.bigTimer ? QStringLiteral("true")
                                                                    : QStringLiteral("false"));
         xml.writeCharacters(it.description);

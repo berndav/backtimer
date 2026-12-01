@@ -37,8 +37,19 @@ class ShowClock : public QObject
     Q_PROPERTY(int padSeconds READ padSeconds NOTIFY ticked)
     Q_PROPERTY(QString padText READ padText NOTIFY ticked)
     Q_PROPERTY(QString projectedEndText READ projectedEndText NOTIFY ticked)
+    Q_PROPERTY(TimeToMode timeToMode READ timeToMode NOTIFY ticked)
+    Q_PROPERTY(QString timeToText READ timeToText NOTIFY ticked)
 
 public:
+    // What the "time to" clock is counting down to, by the wall clock
+    // (independent of whether the rundown is running).
+    enum TimeToMode {
+        NoTimeTo,   // show is over
+        TimeToShow, // before the show start
+        TimeToEnd,  // between show start and end
+    };
+    Q_ENUM(TimeToMode)
+
     explicit ShowClock(QObject *parent = nullptr);
 
     RundownModel *rundown() const { return m_rundown; }
@@ -63,6 +74,8 @@ public:
     int padSeconds() const;
     QString padText() const;
     QString projectedEndText() const;
+    TimeToMode timeToMode() const;
+    QString timeToText() const;
 
     Q_INVOKABLE void start(int fromRow = 0);
     Q_INVOKABLE void stop();
@@ -85,6 +98,7 @@ private:
     const ShowItem *itemAt(int row) const;
     QDateTime projectedEnd() const;
     QDateTime showEnd() const;
+    TimeToMode timeTo(QDateTime *target) const;
 
     QPointer<RundownModel> m_rundown;
     QPersistentModelIndex m_current;

@@ -23,15 +23,18 @@ ColumnLayout {
     }
 
     DigitEntryField {
-        Layout.preferredWidth: 150
+        Layout.preferredWidth: 168
         sourceText: root.value
         minDigits: 6
         maxDigits: 6
+        wrapDay: true
+        defaultSection: 1
+        spinButtons: true
         font.pixelSize: 26
         horizontalAlignment: TextInput.AlignHCenter
         ToolTip.visible: hovered
         ToolTip.delay: 800
-        ToolTip.text: qsTr("Type digits; they fill from the right (e.g. 183000 = 18:30:00)")
+        ToolTip.text: qsTr("Type digits; they fill from the right (e.g. 183000 = 18:30:00).\nOr click hours, minutes or seconds and use Up/Down, the wheel or the arrows.")
         onCommitted: entered => root.edited(entered)
     }
 }
