@@ -15,7 +15,7 @@ A Qt 6 C++/QML desktop app for backtiming a live TV show: an editable rundown of
 | File | Role |
 |---|---|
 | `src/rundownmodel.*` | `RundownModel` (QML name `Rundown`): QAbstractListModel of `ShowItem {number, description, seconds, bigTimer}`, plus show start/end times, totals, planned pad, per-row backtime, XML load/save, modified flag, file name |
-| `src/showclock.*` | `ShowClock`: 100 ms ticker, time of day, on-air item (QPersistentModelIndex), remaining time, live pad, projected end. Transport: `start(row)`, `stop()`, `toggle(row)`, `next()`, `backup()` |
+| `src/showclock.*` | `ShowClock`: ticker aligned to each second boundary, time of day, on-air item (QPersistentModelIndex), remaining time, live pad, projected end. Transport: `start(row)`, `stop()`, `toggle(row)`, `next()`, `backup()` |
 | `src/timeutil.h` | Duration/clock parsing and formatting (shared by model and clock) |
 | `src/main.cpp` | Forces the Fusion style and sets a dark QPalette, then `loadFromModule("Backtimer", "Main")` |
 | `Main.qml` | Bootstrap only: creates `Rundown` (id `showRundown`) and `ShowClock` (id `showClock`) and wires the panels together |
@@ -39,9 +39,10 @@ Menus and keyboard shortcuts are in `AppMenuBar.qml`. File dialogs and the unsav
   - Not running: `(end − start) − sum of all item lengths`.
   - Running: `end − (now + max(remaining on current item, 0) + lengths of all later items)`.
 - **Backtime** for a row = `end − (its length + lengths of all later items)`: the time of day that item must start to finish on time.
-- **Remaining** counts down rounded up (shows 00:00 only when time is truly up), then counts up as `+mm:ss` when overrunning (`h:mm:ss` from an hour up). Colour turns amber under 10 s and red on overrun.
+- **Synchronized timing**: every clock in the app turns over on the same tick as the time of day. `ShowClock` keeps one whole-second time of day (`m_now`), updated by a single-shot timer fired just after each second boundary, and works everything out from it. Start, Next and Backup snap the item's start to the **nearest** whole second of that clock (at most 0.5 s either way, and the error does not build up because each start is an absolute time of day). Don't reintroduce a separate stopwatch (`QElapsedTimer`) for item timing.
+- **Remaining** = item length − whole seconds since its snapped start (the full length shows until the snapped start is reached). It counts down, holds `00:00` for the second in which time runs out, then counts up as `+00:01`, `+00:02`… when overrunning (`h:mm:ss` from an hour up). Colour turns amber from `00:10` and red on overrun.
 - An end time at or before the start time means the show crosses midnight. `ShowClock::showEnd()` picks the end date nearest to now.
-- Editing the on-air item's length takes effect immediately. Deleting the on-air item moves to the item now in its place and restarts its timer. Loading or New stops the clock.
+- Editing the on-air item's length takes effect immediately (`RundownModel::timingChanged` forces a tick). Deleting the on-air item moves to the item now in its place and restarts its timer. Loading or New stops the clock.
 - **Start** begins from the selected row. **Next** on the last item ends the show. **Backup** goes to the previous item and restarts it from its full length (on the first item it restarts that item).
 
 ## Time entry (deliberate UX decision)

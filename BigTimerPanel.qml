@@ -19,7 +19,7 @@ Item {
 
     readonly property bool showBig: clock.running && clock.currentBigTimer
     readonly property color countdownColor: clock.overrun ? Theme.over
-                                          : clock.remainingMs < 10000 ? Theme.under
+                                          : clock.remainingSeconds <= 10 ? Theme.under
                                           : Theme.text
 
     implicitHeight: Math.max(150, timingBox.implicitHeight)

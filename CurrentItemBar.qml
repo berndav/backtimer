@@ -11,7 +11,7 @@ Rectangle {
 
     readonly property bool live: clock.running
     readonly property color remainingColor: clock.overrun ? Theme.over
-                                          : clock.remainingMs < 10000 ? Theme.under
+                                          : clock.remainingSeconds <= 10 ? Theme.under
                                           : Theme.text
 
     implicitHeight: 54

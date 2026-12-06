@@ -1,7 +1,6 @@
 #pragma once
 
 #include <QDateTime>
-#include <QElapsedTimer>
 #include <QObject>
 #include <QPersistentModelIndex>
 #include <QPointer>
@@ -12,6 +11,11 @@
 
 // Drives the live side of the show: time of day, which item is on air,
 // time remaining on it, and the (planned or live) pad.
+//
+// Synchronized timing: every value is worked out from one whole-second time
+// of day (m_now), which only changes on a tick timed to the second boundary.
+// Item starts are snapped to the nearest whole second of that clock, so the
+// time of day, remaining time, pad and time-to clocks all turn over together.
 class ShowClock : public QObject
 {
     Q_OBJECT
@@ -31,7 +35,7 @@ class ShowClock : public QObject
     Q_PROPERTY(QString nextLengthText READ nextLengthText NOTIFY currentItemChanged)
 
     Q_PROPERTY(QString timeOfDay READ timeOfDay NOTIFY ticked)
-    Q_PROPERTY(qint64 remainingMs READ remainingMs NOTIFY ticked)
+    Q_PROPERTY(int remainingSeconds READ remainingSeconds NOTIFY ticked)
     Q_PROPERTY(QString remainingText READ remainingText NOTIFY ticked)
     Q_PROPERTY(bool overrun READ isOverrun NOTIFY ticked)
     Q_PROPERTY(int padSeconds READ padSeconds NOTIFY ticked)
@@ -69,7 +73,7 @@ public:
     QString nextLengthText() const;
 
     QString timeOfDay() const;
-    qint64 remainingMs() const;
+    int remainingSeconds() const;
     QString remainingText() const;
     bool isOverrun() const;
     int padSeconds() const;
@@ -93,6 +97,9 @@ signals:
 
 private:
     void onTick();
+    void tick(bool force);
+    void scheduleTick();
+    QDateTime sourceNow() const;
     void setCurrentRow(int row);
     void setRunning(bool running);
     void emitCurrent();
@@ -103,9 +110,9 @@ private:
 
     QPointer<RundownModel> m_rundown;
     QPersistentModelIndex m_current;
-    QElapsedTimer m_itemTimer;
+    QDateTime m_itemStart; // whole second the on-air item started (snapped)
     QTimer m_ticker;
-    QDateTime m_now;
+    QDateTime m_now;       // current time of day, floored to the whole second
     bool m_running = false;
     int m_removedRow = -1;
 };

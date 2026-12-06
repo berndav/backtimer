@@ -1,14 +1,36 @@
 #include "showclock.h"
 #include "timeutil.h"
 
+namespace {
+
+QDateTime floorToSecond(const QDateTime &t)
+{
+    return t.addMSecs(-(t.time().msec()));
+}
+
+// Nearest whole second: at most half a second either way.
+QDateTime roundToSecond(const QDateTime &t)
+{
+    return floorToSecond(t.addMSecs(500));
+}
+
+} // namespace
+
 ShowClock::ShowClock(QObject *parent)
     : QObject(parent)
-    , m_now(QDateTime::currentDateTime())
+    , m_now(floorToSecond(sourceNow()))
 {
-    m_ticker.setInterval(100);
+    m_ticker.setSingleShot(true);
     m_ticker.setTimerType(Qt::PreciseTimer);
     connect(&m_ticker, &QTimer::timeout, this, &ShowClock::onTick);
-    m_ticker.start();
+    scheduleTick();
+}
+
+// The time-of-day source. Today the computer clock; NTP and house timecode
+// will plug in here.
+QDateTime ShowClock::sourceNow() const
+{
+    return QDateTime::currentDateTime();
 }
 
 void ShowClock::setRundown(RundownModel *rundown)
@@ -43,6 +65,8 @@ void ShowClock::setRundown(RundownModel *rundown)
         connect(m_rundown, &QAbstractItemModel::rowsMoved, this, &ShowClock::emitCurrent);
         connect(m_rundown, &QAbstractItemModel::dataChanged, this, &ShowClock::currentItemChanged);
         connect(m_rundown, &QAbstractItemModel::modelAboutToBeReset, this, &ShowClock::stop);
+        // Lengths or start/end edited: show the effect now, not at the next second.
+        connect(m_rundown, &RundownModel::timingChanged, this, [this] { tick(true); });
     }
     emit rundownChanged();
     emitCurrent();
@@ -56,7 +80,7 @@ void ShowClock::start(int fromRow)
         return;
     setCurrentRow(qBound(0, fromRow, m_rundown->count() - 1));
     setRunning(true);
-    onTick();
+    tick(true);
 }
 
 void ShowClock::stop()
@@ -64,7 +88,7 @@ void ShowClock::stop()
     m_current = QPersistentModelIndex();
     setRunning(false);
     emitCurrent();
-    onTick();
+    tick(true);
 }
 
 void ShowClock::toggle(int fromRow)
@@ -84,7 +108,7 @@ void ShowClock::next()
         setCurrentRow(row);
     else
         stop(); // past the last item: show is over
-    onTick();
+    tick(true);
 }
 
 void ShowClock::backup()
@@ -92,13 +116,13 @@ void ShowClock::backup()
     if (!m_running || !m_rundown)
         return;
     setCurrentRow(qMax(0, currentIndex() - 1));
-    onTick();
+    tick(true);
 }
 
 void ShowClock::setCurrentRow(int row)
 {
     m_current = QPersistentModelIndex(m_rundown->index(row, 0));
-    m_itemTimer.restart();
+    m_itemStart = roundToSecond(sourceNow());
     emitCurrent();
 }
 
@@ -116,10 +140,29 @@ void ShowClock::emitCurrent()
     emit currentItemChanged();
 }
 
+// Timer tick: only announce a change when the whole second has moved on.
 void ShowClock::onTick()
 {
-    m_now = QDateTime::currentDateTime();
-    emit ticked();
+    tick(false);
+}
+
+// Transport changes call this with force so the display updates at once.
+void ShowClock::tick(bool force)
+{
+    const QDateTime now = floorToSecond(sourceNow());
+    const bool changed = now != m_now;
+    m_now = now;
+    if (changed || force)
+        emit ticked();
+    scheduleTick();
+}
+
+// Fire just after the next second boundary. If the timer comes in early,
+// onTick sees the same second, emits nothing and reschedules.
+void ShowClock::scheduleTick()
+{
+    const int msec = sourceNow().time().msec();
+    m_ticker.start(1000 - msec + 2);
 }
 
 // ---------------------------------------------------------- item access
@@ -185,29 +228,34 @@ QString ShowClock::timeOfDay() const
     return TimeUtil::formatClock(m_now.time());
 }
 
-qint64 ShowClock::remainingMs() const
+// Whole seconds left on the on-air item: its length minus the whole seconds
+// since its (snapped) start. Until the snapped start is reached (up to half a
+// second after the press) the full length shows. Reaches 0 when time is up,
+// then goes negative while overrunning.
+int ShowClock::remainingSeconds() const
 {
     if (!m_running)
         return 0;
     const ShowItem *it = itemAt(currentIndex());
     if (!it)
         return 0;
-    return qint64(it->seconds) * 1000 - m_itemTimer.elapsed();
+    const qint64 elapsed = qMax<qint64>(0, m_itemStart.secsTo(m_now));
+    return int(it->seconds - elapsed);
 }
 
 QString ShowClock::remainingText() const
 {
     if (!m_running)
         return QString();
-    const qint64 ms = remainingMs();
-    if (ms >= 0)
-        return TimeUtil::formatLength((ms + 999) / 1000); // count down: 00:00 only when truly done
-    return QStringLiteral("+") + TimeUtil::formatLength(-ms / 1000); // overrun counts up
+    const int secs = remainingSeconds();
+    if (secs >= 0)
+        return TimeUtil::formatLength(secs); // counts down, holding 00:00 for its second
+    return QStringLiteral("+") + TimeUtil::formatLength(-secs); // overrun counts up
 }
 
 bool ShowClock::isOverrun() const
 {
-    return m_running && remainingMs() < 0;
+    return m_running && remainingSeconds() < 0;
 }
 
 // Positive pad = show is under (spare time to fill); negative = over.
@@ -235,8 +283,10 @@ QDateTime ShowClock::projectedEnd() const
     if (!m_running) {
         return QDateTime(m_now.date(), m_rundown->startTime()).addSecs(m_rundown->totalSeconds());
     }
-    const qint64 remaining = qMax<qint64>(0, remainingMs());
-    return m_now.addMSecs(remaining).addSecs(m_rundown->secondsFrom(currentIndex() + 1));
+    // Before the snapped start is reached, count from the snapped start.
+    const QDateTime from = qMax(m_now, m_itemStart);
+    const int remaining = qMax(0, remainingSeconds());
+    return from.addSecs(remaining + m_rundown->secondsFrom(currentIndex() + 1));
 }
 
 // The planned end as a full date/time nearest to now (handles shows that cross midnight).
@@ -300,8 +350,8 @@ QString ShowClock::timeToText() const
     const TimeToMode mode = timeTo(&target);
     if (mode == NoTimeTo)
         return QString();
+    // m_now and the targets are whole seconds, so these turn over with the time of day.
     if (mode == TimePastEnd) // counts up, no sign, like an item overrun
-        return TimeUtil::formatSpan(target.msecsTo(m_now) / 1000);
-    const qint64 ms = m_now.msecsTo(target);
-    return TimeUtil::formatSpan((ms + 999) / 1000); // round up, like the item countdown
+        return TimeUtil::formatSpan(target.secsTo(m_now));
+    return TimeUtil::formatSpan(m_now.secsTo(target));
 }
