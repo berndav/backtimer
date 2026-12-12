@@ -22,6 +22,11 @@ Rectangle {
         //anchors.left: parent.left
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.margins: 8
+        // Shrinks to fit when the panel narrows (TimingBox keeps its full width).
+        width: parent.width - 16
+        horizontalAlignment: Text.AlignHCenter
+        fontSizeMode: Text.HorizontalFit
+        minimumPixelSize: 16
         text: root.pad > 0 ? qsTr("PAD · UNDER")
             : root.pad < 0 ? qsTr("PAD · OVER")
             : qsTr("PAD · ON TIME")

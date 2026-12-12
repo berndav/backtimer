@@ -5,7 +5,7 @@ project(Backtimer VERSION 0.2 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Quick QuickControls2 Network)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Quick QuickControls2 Network Multimedia)
 
 qt_standard_project_setup(REQUIRES 6.5)
 
@@ -40,6 +40,7 @@ qt_add_qml_module(appBacktimer
         TimeOfDayBlock.qml
         PreferencesDialog.qml
         ColorRow.qml
+        TimecodeInputSettings.qml
     SOURCES
         src/timeutil.h
         src/rundownmodel.h
@@ -53,6 +54,15 @@ qt_add_qml_module(appBacktimer
         src/timecodetracker.cpp
         src/timecodereader.h
         src/timecodereader.cpp
+        src/timecodeinput.h
+        src/timecodeinputs.h
+        src/timecodeinputs.cpp
+        src/ltcdecoder.h
+        src/ltcdecoder.cpp
+        src/audioltcinput.h
+        src/audioltcinput.cpp
+        src/mtcparser.h
+        src/mtcparser.cpp
 )
 
 target_include_directories(appBacktimer PRIVATE src)
@@ -67,12 +77,51 @@ target_link_libraries(appBacktimer PRIVATE
     Qt6::Quick
     Qt6::QuickControls2
     Qt6::Network
+    Qt6::Multimedia
 )
+
+# MIDI timecode input (CoreMIDI, macOS only for now)
+if(APPLE)
+    target_sources(appBacktimer PRIVATE src/midimtcinput.h src/midimtcinput.cpp)
+    target_link_libraries(appBacktimer PRIVATE "-framework CoreMIDI" "-framework CoreFoundation")
+endif()
+
+# Blackmagic DeckLink input: point DECKLINK_SDK_DIR at the SDK's include folder
+# for this platform (e.g. ".../Blackmagic DeckLink SDK 14.4/Mac/include").
+set(DECKLINK_SDK_DIR "" CACHE PATH "DeckLink SDK include folder (empty = build without DeckLink)")
+if(DECKLINK_SDK_DIR AND EXISTS "${DECKLINK_SDK_DIR}/DeckLinkAPI.h")
+    message(STATUS "DeckLink input: ${DECKLINK_SDK_DIR}")
+    target_sources(appBacktimer PRIVATE
+        src/decklinkinput.h
+        src/decklinkinput.cpp
+        "${DECKLINK_SDK_DIR}/DeckLinkAPIDispatch.cpp"
+    )
+    target_include_directories(appBacktimer PRIVATE "${DECKLINK_SDK_DIR}")
+    target_compile_definitions(appBacktimer PRIVATE BACKTIMER_HAVE_DECKLINK)
+    if(APPLE)
+        target_link_libraries(appBacktimer PRIVATE "-framework CoreFoundation")
+    endif()
+else()
+    message(STATUS "DeckLink input: off (set DECKLINK_SDK_DIR to enable)")
+endif()
+
+# AJA input: point AJA_SDK_DIR at the NTV2 SDK folder (see cmake/aja.cmake).
+include(cmake/aja.cmake)
+if(BACKTIMER_HAVE_AJA)
+    target_sources(appBacktimer PRIVATE src/ajainput.h src/ajainput.cpp)
+    target_link_libraries(appBacktimer PRIVATE ajantv2)
+    target_compile_definitions(appBacktimer PRIVATE BACKTIMER_HAVE_AJA)
+endif()
 
 set_target_properties(appBacktimer PROPERTIES
     OUTPUT_NAME Backtimer
     WIN32_EXECUTABLE TRUE
     MACOSX_BUNDLE TRUE
+    MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/cmake/Info.plist.in"
+    MACOSX_BUNDLE_GUI_IDENTIFIER com.backtimer.Backtimer
+    MACOSX_BUNDLE_BUNDLE_NAME Backtimer
+    MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION}
+    MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
 )
 
 include(GNUInstallDirs)
@@ -94,4 +143,14 @@ if(Qt6Test_FOUND)
     target_link_libraries(tst_timecode PRIVATE Qt6::Test)
     set_target_properties(tst_timecode PROPERTIES MACOSX_BUNDLE FALSE)
     add_test(NAME tst_timecode COMMAND tst_timecode)
+
+    qt_add_executable(tst_tcinputs
+        tests/tst_tcinputs.cpp
+        src/ltcdecoder.cpp
+        src/mtcparser.cpp
+    )
+    target_include_directories(tst_tcinputs PRIVATE src)
+    target_link_libraries(tst_tcinputs PRIVATE Qt6::Test)
+    set_target_properties(tst_tcinputs PROPERTIES MACOSX_BUNDLE FALSE)
+    add_test(NAME tst_tcinputs COMMAND tst_tcinputs)
 endif()

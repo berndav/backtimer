@@ -48,7 +48,8 @@ RowLayout {
         Layout.preferredWidth: 200
         visible: root.showFont
         model: Qt.fontFamilies()
-        currentIndex: fontBox.find(root.fontFamily)
+        // count makes this re-run once the model is loaded (find() alone isn't tracked).
+        currentIndex: fontBox.count > 0 ? fontBox.find(root.fontFamily) : -1
         onActivated: root.fontChosen(fontBox.currentText)
     }
 

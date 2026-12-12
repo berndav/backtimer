@@ -28,8 +28,11 @@ Item {
         anchors.fill: parent
         spacing: 12
 
+        // The two side panels share whatever width TimingBox doesn't need.
         Item {
             Layout.preferredWidth: 420
+            Layout.minimumWidth: 200
+            Layout.fillWidth: true
             Layout.fillHeight: true
 
             Rectangle {
@@ -88,7 +91,10 @@ Item {
 
         TimingBox {
             id: timingBox
-            Layout.fillWidth: true
+            // Never narrower than its contents, so nothing spills over the
+            // neighbouring panels.
+            Layout.minimumWidth: timingBox.implicitWidth
+            Layout.preferredWidth: timingBox.implicitWidth
             Layout.fillHeight: true
             rundown: root.rundown
             clock: root.clock
@@ -97,6 +103,8 @@ Item {
 
         PadDisplay {
             Layout.preferredWidth: 420
+            Layout.minimumWidth: 200
+            Layout.fillWidth: true
             Layout.fillHeight: true
             clock: root.clock
         }

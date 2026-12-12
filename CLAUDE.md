@@ -4,12 +4,17 @@ A Qt 6 C++/QML desktop app for backtiming a live TV show: an editable rundown of
 
 ## Build and run
 
-- Qt 6.5 or newer, CMake 3.21 or newer. Modules: Quick, QuickControls2, Network (QtQuick.Dialogs and QtCore are used from QML).
+- Qt 6.5 or newer, CMake 3.21 or newer. Modules: Quick, QuickControls2, Network, Multimedia (QtQuick.Dialogs and QtCore are used from QML).
+- Optional timecode inputs, off unless their SDK path is set in the CMake cache (paths are per machine, never in `CMakeLists.txt`):
+  - `DECKLINK_SDK_DIR`: the DeckLink SDK's `Mac/include` folder. Needs Blackmagic Desktop Video at run time.
+  - `AJA_SDK_DIR`: the AJA NTV2 SDK folder (containing `ajalibraries/`). `cmake/aja.cmake` builds `libajantv2` from source because the SDK 16 prebuilt macOS libraries are Intel-only. Needs the AJA driver at run time. macOS only for now.
+  - CoreMIDI (MTC) is built on macOS automatically.
+- `cmake/Info.plist.in` is the macOS bundle plist; it carries `NSMicrophoneUsageDescription`, without which LTC audio input can't get microphone permission.
 - `cmake -S . -B build && cmake --build build`, or open `CMakeLists.txt` in Qt Creator. The CMake target is `appBacktimer`; the output is named `Backtimer`.
 - On this Mac `cmake` is not on the PATH: build from Qt Creator (build dir `build-Backtimer-GCC-Debug/`) or use `~/Qt/Tools/CMake/CMake.app/Contents/bin/cmake`.
 - Run with `./build/Backtimer [file.xml]` on Linux/Windows, or `./build/Backtimer.app/Contents/MacOS/Backtimer [file.xml]` on macOS (it builds as an app bundle). A sample is in `examples/evening_news.xml` (27:10 of items in a 30:00 slot, so the planned pad is +2:50).
 - **Every new `.qml` file must be added to `QML_FILES` in `CMakeLists.txt`**, and new C++ files to `SOURCES`. Re-run CMake afterwards.
-- Unit tests (Qt Test, `tests/`): `cmake --build <dir> --target tst_timecode && ctest --test-dir <dir>`. Add tests for any timing logic that can be made pure.
+- Unit tests (Qt Test, `tests/`): `tst_timecode` (timecode maths, tracker) and `tst_tcinputs` (LTC decoder, MTC parser). Build, then `ctest --test-dir <dir>`. Add tests for any timing logic that can be made pure.
 - Always build after a change. The first version of this project was written without a compiler, so treat any untested area with suspicion.
 
 ## Architecture
@@ -21,25 +26,32 @@ A Qt 6 C++/QML desktop app for backtiming a live TV show: an editable rundown of
 | `src/ntpclient.*` | `NtpClient` (owned by `ShowClock`, exposed as `showClock.ntp`): SNTP over UDP 123. Burst of 4 requests, then one every 64 s; the least-delay reply of the last 8 sets `offsetMs`. Polls only while `enabled` (i.e. NTP is the time source). Server in QSettings `ntp/server` (default `pool.ntp.org`, empty = off). `status`: Off/Syncing/Synced/Lost/Failed. Logs to category `backtimer.ntp`. `ShowClock::sourceNow()` = computer clock + `offsetMs`, and a new offset forces a tick |
 | `src/timecode.h` | SMPTE labels ↔ frame counts (drop-frame aware), `hh:mm:ss:ff` formatting |
 | `src/timecodetracker.*` | Pure TC logic with explicit ns timestamps (unit-tested): rate detection (24/25/30 from frames per second, DF flag, 1000/1001 pulldown measured over ≥10 s), lock after 3 frames in sequence, freewheel after 300 ms without a good frame, relock jumps to the input |
-| `src/timecodereader.*` | `TimecodeReader` (owned by `ShowClock`, `showClock.timecode`): wraps the tracker for QML. An input calls `feedFrame(h, m, s, f, dropFlag)`. **No input backend yet.** `rateText` is "24", "25", "30 DF" or "30 NDF" |
+| `src/timecodereader.*` | `TimecodeReader` (owned by `ShowClock`, `showClock.timecode`): wraps the tracker for QML. Runs the chosen input while enabled (QSettings `tc/input`, `tc/device`, `tc/channel`; a missing device falls back to the first one without overwriting the saved choice). Logs lock/loss to `backtimer.tc`. `rateText` is "24", "25", "30 DF" or "30 NDF" |
+| `src/timecodeinput.h` | `TimecodeInput` base: `devices()` (id, name, channel names), `start(device, channel)`, `stop()`, `frameDecoded(h, m, s, f, drop, startNs)` emitted from any thread with the frame's **start** time on `monoNowNs()` (steady clock shared by all threads) |
+| `src/timecodeinputs.*` | Factory and list of the input types built in (values saved in settings: AudioLtc 0, MidiMtc 1, DeckLink 2, Aja 3) |
+| `src/ltcdecoder.*` | Pure biphase-mark LTC decoder (unit-tested with generated audio) |
+| `src/audioltcinput.*` | LTC on any audio input via Qt Multimedia (generic USB audio, TC boxes that appear as audio). Asks for microphone permission |
+| `src/mtcparser.*`, `src/midimtcinput.*` | MIDI timecode: pure parser (unit-tested) and CoreMIDI input (dedicated USB TC readers / LTC-to-MTC converters that appear as USB MIDI) |
+| `src/decklinkinput.*` | DeckLink: RP188 (falling back to VITC) from the video, format auto-detected |
+| `src/ajainput.*` | AJA: RP188 from an SDI input or the analog LTC input, polled on its own thread. **Read-only**: never changes card settings (a playout app may share the card) |
 | `src/timeutil.h` | Duration/clock parsing and formatting (shared by model and clock) |
 | `src/main.cpp` | Forces the Fusion style and sets a dark QPalette, then `loadFromModule("Backtimer", "Main")` |
 | `Main.qml` | Bootstrap only: creates `Rundown` (id `showRundown`) and `ShowClock` (id `showClock`) and wires the panels together |
 | `Theme.qml` | Singleton for colours, mono font, spacing and the **shared column widths** |
-| `Preferences.qml` | Singleton `Settings` (QtCore, category `preferences`): user-editable time-of-day colour and font per source plus the TC-lost colour, defaults from `Theme.tod*Default` / `Theme.monoFont` / `Theme.segmentFont`. Edited in `PreferencesDialog.qml` (Edit > Preferences…, with `ColorRow.qml`), which also sets the NTP server |
+| `Preferences.qml` | Singleton `Settings` (QtCore, category `preferences`): user-editable time-of-day colour and font per source plus the TC-lost colour, defaults from `Theme.tod*Default` / `Theme.monoFont` / `Theme.segmentFont`. Edited in `PreferencesDialog.qml` (Edit > Preferences…, with `ColorRow.qml` and `TimecodeInputSettings.qml`), which also sets the timecode input and the NTP server |
 
 QML module URI is `Backtimer`. QML files live at the project root, C++ in `src/`.
 
 ### Window layout, top to bottom
 
-1. `BigTimerPanel`: large countdown on the left (only while the on-air item has Big timer ticked; otherwise a placeholder box keeps the space), `TimingBox` in the middle, `PadDisplay` on the right.
-   - **Time source**: `TimeOfDayBlock` has a selector (System / NTP / TC, `Qt.NoFocus`) bound to `ShowClock::timeSource` (saved as QSettings `clock/source`). The time of day is drawn white / yellow / LCD green by default, editable in Preferences. A status line under the selector shows the NTP offset or state; TC: shown as `hh:mm:ss:ff` (colon before frames even in DF) in the bundled seven-segment font (`fonts/DSEG7Classic-Bold.ttf`, OFL, `Theme.segmentFont`) with unlit "8" segments behind; red while lost (freewheeling) or before the first lock, and the status line shows the rate, "TC LOST" or "no TC input". Before the first lock the computer clock is used, with `--` for frames. Colours and fonts per source are in Preferences.
-   - `TimingBox` has two columns: Show start over Show end (`TimeField`) on the left, time of day (`TimeOfDayBlock`) over "Time to show" / "Time to end" on the right. The time-to clock follows the wall clock (`ShowClock::timeToMode` / `timeToText`). After the show's end it shows "Time past end" in red, counting up with no sign, while the rundown is still running, and is blank once it has stopped.
+1. `BigTimerPanel` (TimingBox always gets its full implicit width; the countdown and pad panels share the rest, preferred 420 px, minimum 200 px, and the pad caption shrinks to fit): large countdown on the left (only while the on-air item has Big timer ticked; otherwise a placeholder box keeps the space), `TimingBox` in the middle, `PadDisplay` on the right.
+   - **Time source**: `TimeOfDayBlock` has a selector (System / NTP / TC, `Qt.NoFocus`) on the "TIME OF DAY" label line, right-aligned above the digits, bound to `ShowClock::timeSource` (saved as QSettings `clock/source`). The time of day is drawn white / yellow / LCD green by default, editable in Preferences. A short status just left of the selector shows the NTP offset or state; TC: shown as `hh:mm:ss:ff` (colon before frames even in DF) in the bundled seven-segment font (`fonts/DSEG7Classic-Bold.ttf`, OFL, `Theme.segmentFont`) with unlit "8" segments behind; red while lost (freewheeling) or before the first lock, and the status line shows the rate, "TC LOST" or "no TC input". Before the first lock the computer clock is used, with `--` for frames. Colours and fonts per source are in Preferences.
+   - `TimingBox` is a ColumnLayout of two RowLayouts: Show start (`TimeField`) beside the time of day (`TimeOfDayBlock`), then Show end beside "Time to show" / "Time to end". In each row the left item is anchored left and the right item right (filler between, tops aligned so the captions line up), so the columns line up. The source selector is only as wide as "System" (`ComboBox.WidestText`), and each time-of-day font is scaled (TextMetrics) so its digits match the System font's height at 30 px; the digit row keeps the System font's line height and baseline, so switching source never moves anything. Time to show/end uses 26 px digits like show start/end. The status text beside the selector has a fixed width (widest possible text, via FontMetrics) so status changes never resize anything. The time-to clock follows the wall clock (`ShowClock::timeToMode` / `timeToText`). After the show's end it shows "Time past end" in red, counting up with no sign, while the rundown is still running, and is blank once it has stopped.
 2. `CurrentItemBar`: the on-air item on its own line, aligned to the list columns, with live remaining time.
 3. `RundownView`: `RundownHeader` + `ListView` of `RundownDelegate` + edit buttons (Add, Insert Above, Delete, Move Up/Down, Renumber).
 4. `TransportBar`: Start/Stop (F5), Backup (F6), Next Item (F7).
 
-Menus and keyboard shortcuts are in `AppMenuBar.qml`. File dialogs and the unsaved-changes prompt are in `FileActions.qml`.
+Menus and keyboard shortcuts are in `AppMenuBar.qml`. File dialogs and the unsaved-changes prompt are in `FileActions.qml`. Both dialogs open in the folder of the last file opened or saved through one (QSettings `files/lastFolder`, Documents until first use).
 
 ## Timing rules (do not change without asking)
 

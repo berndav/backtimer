@@ -4,7 +4,8 @@ import QtQuick.Dialogs
 import QtQuick.Layouts
 import Backtimer
 
-// Preferences: the time-of-day colour and font for each time source, and the NTP server.
+// Preferences: the time-of-day colour and font for each time source, the
+// timecode input and the NTP server.
 // Changes apply at once and are saved by Preferences / NtpClient.
 Dialog {
     id: root
@@ -18,7 +19,10 @@ Dialog {
     modal: true
     standardButtons: Dialog.Close
 
-    onAboutToShow: serverField.text = root.clock.ntp.server
+    onAboutToShow: {
+        serverField.text = root.clock.ntp.server
+        root.clock.timecode.refreshDevices()
+    }
 
     function chooseColor(key) {
         root.editingKey = key
@@ -79,6 +83,19 @@ Dialog {
                     }
                 }
             }
+        }
+
+        Label {
+            Layout.topMargin: 6
+            text: qsTr("TIMECODE INPUT")
+            color: Theme.textDim
+            font.pixelSize: 11
+            font.bold: true
+            font.letterSpacing: 1
+        }
+
+        TimecodeInputSettings {
+            reader: root.clock.timecode
         }
 
         Label {

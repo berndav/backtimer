@@ -62,6 +62,23 @@ Item {
             perform(root.pendingAction)
     }
 
+    // Folder of the last file opened or saved through a dialog, saved across
+    // runs. Both dialogs start there (Documents until the first use).
+    Settings {
+        id: fileSettings
+        category: "files"
+        property url lastFolder
+    }
+
+    readonly property url startFolder: fileSettings.lastFolder.toString().length > 0
+                                       ? fileSettings.lastFolder
+                                       : StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
+
+    function rememberFolder(fileUrl) {
+        const s = fileUrl.toString()
+        fileSettings.lastFolder = s.substring(0, s.lastIndexOf("/"))
+    }
+
     function showError() {
         errorDialog.text = root.rundown.lastError
         errorDialog.open()
@@ -72,9 +89,11 @@ Item {
         title: qsTr("Open Rundown")
         fileMode: FileDialog.OpenFile
         nameFilters: [qsTr("Rundown XML (*.xml)"), qsTr("All files (*)")]
-        currentFolder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
+        currentFolder: root.startFolder
         onAccepted: {
-            if (!root.rundown.load(selectedFile))
+            if (root.rundown.load(selectedFile))
+                root.rememberFolder(selectedFile)
+            else
                 root.showError()
         }
     }
@@ -85,9 +104,10 @@ Item {
         fileMode: FileDialog.SaveFile
         defaultSuffix: "xml"
         nameFilters: [qsTr("Rundown XML (*.xml)"), qsTr("All files (*)")]
-        currentFolder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
+        currentFolder: root.startFolder
         onAccepted: {
             if (root.rundown.saveAs(selectedFile)) {
+                root.rememberFolder(selectedFile)
                 root.continuePending()
             } else {
                 root.pendingAction = ""

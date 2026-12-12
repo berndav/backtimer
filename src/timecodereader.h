@@ -1,19 +1,23 @@
 #pragma once
 
-#include <QElapsedTimer>
 #include <QObject>
+#include <QPointer>
 #include <QTimer>
+#include <QVariantList>
 #include <QtQml/qqmlregistration.h>
 
 #include "timecodetracker.h"
 
-// House timecode as a time-of-day source. An input (LTC decoder, etc.) calls
-// feedFrame() for every frame it decodes; TimecodeTracker does the rest.
-// ShowClock owns it (showClock.timecode) and enables it when TC is the source.
+class TimecodeInput;
+
+// House timecode as a time-of-day source. ShowClock owns it
+// (showClock.timecode) and enables it when TC is the source; while enabled it
+// runs the chosen input (LTC audio, MIDI timecode, DeckLink, AJA), which
+// reports timestamped frames, and TimecodeTracker does the rest.
 //
-// The monotonic QElapsedTimer here is the timecode source's own reference for
-// interpolating and freewheeling between frames, not a separate item stopwatch:
-// ShowClock still derives every clock from the one time of day.
+// Frames are stamped on monoNowNs(), a steady clock: the time source's own
+// reference for interpolating and freewheeling between frames, not a separate
+// item stopwatch. ShowClock still derives every clock from the one time of day.
 class TimecodeReader : public QObject
 {
     Q_OBJECT
@@ -28,6 +32,14 @@ class TimecodeReader : public QObject
     Q_PROPERTY(bool pulldown READ pulldown NOTIFY rateChanged)
     Q_PROPERTY(QString rateText READ rateText NOTIFY rateChanged)
 
+    // Input selection, saved in QSettings tc/input, tc/device, tc/channel.
+    Q_PROPERTY(QVariantList inputTypes READ inputTypes CONSTANT)
+    Q_PROPERTY(int inputType READ inputType WRITE setInputType NOTIFY inputChanged)
+    Q_PROPERTY(QString device READ device WRITE setDevice NOTIFY inputChanged)
+    Q_PROPERTY(int channel READ channel WRITE setChannel NOTIFY inputChanged)
+    Q_PROPERTY(QVariantList devices READ devices NOTIFY devicesChanged)
+    Q_PROPERTY(QString inputError READ inputError NOTIFY inputErrorChanged)
+
 public:
     enum Status {
         NoSignal = TimecodeTracker::NoSignal,   // never locked since enabled
@@ -37,6 +49,7 @@ public:
     Q_ENUM(Status)
 
     explicit TimecodeReader(QObject *parent = nullptr);
+    ~TimecodeReader() override;
 
     bool isEnabled() const { return m_enabled; }
     void setEnabled(bool enabled);
@@ -51,7 +64,19 @@ public:
     bool hasTime() const { return m_tracker.hasTime(); }
     qint64 timeOfDayMs() const; // ms since midnight, only when hasTime()
 
-    // Called by an input for each decoded frame.
+    QVariantList inputTypes() const; // [{ value, text }] for the inputs built in
+    int inputType() const { return m_inputType; }
+    void setInputType(int type);
+    QString device() const { return m_device; }
+    void setDevice(const QString &device);
+    int channel() const { return m_channel; }
+    void setChannel(int channel);
+    QVariantList devices() const { return m_devices; } // [{ id, name, channels: [names] }]
+    QString inputError() const;
+
+    Q_INVOKABLE void refreshDevices();
+
+    // For an input that has no timestamp of its own: the frame starts now.
     Q_INVOKABLE void feedFrame(int hours, int minutes, int seconds, int frames, bool dropFlag);
 
 signals:
@@ -59,16 +84,28 @@ signals:
     void statusChanged();
     void textChanged();
     void rateChanged();
+    void inputChanged();
+    void devicesChanged();
+    void inputErrorChanged();
     void jumped(); // the time moved discontinuously: ShowClock realigns its tick
 
 private:
+    void onFrame(int hours, int minutes, int seconds, int frames, bool dropFlag, qint64 startNs);
     void onRefresh();
     void apply(const TimecodeTracker::Changes &changes);
     void updateText();
+    void resetTracker();
+    void restartInput();
+    void saveInput();
 
     TimecodeTracker m_tracker;
-    QElapsedTimer m_mono;
     QTimer m_refresh; // notices loss and advances the text between frames
     QString m_text;
     bool m_enabled = false;
+
+    int m_inputType = 0;
+    QString m_device;
+    int m_channel = 0;
+    QVariantList m_devices;
+    QPointer<TimecodeInput> m_input;
 };
