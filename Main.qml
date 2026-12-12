@@ -39,6 +39,13 @@ ApplicationWindow {
         fileActions: fileActions
         view: rundownView
         onQuitRequested: window.close()
+        onPreferencesRequested: preferencesDialog.open()
+    }
+
+    PreferencesDialog {
+        id: preferencesDialog
+        clock: showClock
+        anchors.centerIn: Overlay.overlay
     }
 
     onClosing: function (close) {

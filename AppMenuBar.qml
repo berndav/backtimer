@@ -10,6 +10,7 @@ MenuBar {
     required property RundownView view
 
     signal quitRequested()
+    signal preferencesRequested()
 
     Menu {
         title: qsTr("&File")
@@ -74,6 +75,12 @@ MenuBar {
         Action {
             text: qsTr("&Renumber Items")
             onTriggered: root.view.renumber()
+        }
+        MenuSeparator {}
+        Action {
+            text: qsTr("&Preferences…")
+            shortcut: StandardKey.Preferences
+            onTriggered: root.preferencesRequested()
         }
     }
 

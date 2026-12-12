@@ -68,6 +68,15 @@ NtpClient::NtpClient(QObject *parent)
     restart();
 }
 
+void NtpClient::setEnabled(bool enabled)
+{
+    if (m_enabled == enabled)
+        return;
+    m_enabled = enabled;
+    emit enabledChanged();
+    restart();
+}
+
 void NtpClient::setServer(const QString &server)
 {
     const QString s = server.trimmed();
@@ -79,7 +88,7 @@ void NtpClient::setServer(const QString &server)
     restart();
 }
 
-// New server (or none): forget everything measured against the old one.
+// New server, or switched on or off: forget everything measured so far.
 void NtpClient::restart()
 {
     m_pollTimer.stop();
@@ -93,7 +102,7 @@ void NtpClient::restart()
         m_delayMs = 0;
         emit offsetChanged();
     }
-    if (m_server.isEmpty()) {
+    if (!m_enabled || m_server.isEmpty()) {
         setStatus(Off);
         return;
     }
@@ -103,7 +112,7 @@ void NtpClient::restart()
 
 void NtpClient::resync()
 {
-    if (m_server.isEmpty())
+    if (!m_enabled || m_server.isEmpty())
         return;
     m_burstLeft = BurstCount - 1;
     m_pollTimer.stop();
@@ -112,7 +121,7 @@ void NtpClient::resync()
 
 void NtpClient::sendRequest()
 {
-    if (m_server.isEmpty())
+    if (!m_enabled || m_server.isEmpty())
         return;
     if (!m_replyTimer.isActive())
         m_replyTimer.start(ReplyTimeoutMs);

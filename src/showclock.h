@@ -9,6 +9,7 @@
 
 #include "ntpclient.h"
 #include "rundownmodel.h"
+#include "timecodereader.h"
 
 // Drives the live side of the show: time of day, which item is on air,
 // time remaining on it, and the (planned or live) pad.
@@ -24,6 +25,8 @@ class ShowClock : public QObject
 
     Q_PROPERTY(RundownModel *rundown READ rundown WRITE setRundown NOTIFY rundownChanged)
     Q_PROPERTY(NtpClient *ntp READ ntp CONSTANT)
+    Q_PROPERTY(TimecodeReader *timecode READ timecode CONSTANT)
+    Q_PROPERTY(TimeSource timeSource READ timeSource WRITE setTimeSource NOTIFY timeSourceChanged)
     Q_PROPERTY(bool running READ isRunning NOTIFY runningChanged)
     Q_PROPERTY(int currentIndex READ currentIndex NOTIFY currentIndexChanged)
 
@@ -57,11 +60,22 @@ public:
     };
     Q_ENUM(TimeToMode)
 
+    // Where the time of day comes from. Saved in QSettings "clock/source".
+    enum TimeSource {
+        SystemClock, // the computer clock as it is
+        Ntp,         // computer clock + NtpClient offset
+        Timecode,    // house timecode; the computer clock until it first locks
+    };
+    Q_ENUM(TimeSource)
+
     explicit ShowClock(QObject *parent = nullptr);
 
     RundownModel *rundown() const { return m_rundown; }
     void setRundown(RundownModel *rundown);
     NtpClient *ntp() const { return m_ntp; }
+    TimecodeReader *timecode() const { return m_timecode; }
+    TimeSource timeSource() const { return m_source; }
+    void setTimeSource(TimeSource source);
 
     bool isRunning() const { return m_running; }
     int currentIndex() const { return m_current.isValid() ? m_current.row() : -1; }
@@ -93,6 +107,7 @@ public:
 
 signals:
     void rundownChanged();
+    void timeSourceChanged();
     void runningChanged();
     void currentIndexChanged();
     void currentItemChanged();
@@ -112,6 +127,8 @@ private:
     TimeToMode timeTo(QDateTime *target) const;
 
     NtpClient *m_ntp;      // declared before m_now: sourceNow() uses it
+    TimecodeReader *m_timecode;
+    TimeSource m_source = SystemClock;
     QPointer<RundownModel> m_rundown;
     QPersistentModelIndex m_current;
     QDateTime m_itemStart; // whole second the on-air item started (snapped)

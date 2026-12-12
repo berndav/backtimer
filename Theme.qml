@@ -19,6 +19,15 @@ QtObject {
     readonly property color startButton: "#2e7d32"
     readonly property color stopButton: "#c62828"
 
+    // Default time-of-day colour and font for each time source. The user's
+    // choices are in Preferences; these are what "Default" restores.
+    readonly property color todSystemDefault: "#ffffff"
+    readonly property color todNtpDefault: "#ffd600"
+    readonly property color todTimecodeDefault: "#39ff14"
+    readonly property color todTimecodeLostDefault: "#ff5252" // TC lost or not yet locked
+    // Seven-segment LCD font, bundled (fonts/, loaded in main.cpp). Timecode only.
+    readonly property string segmentFont: "DSEG7 Classic"
+
     readonly property string monoFont: Qt.platform.os === "windows" ? "Consolas"
                                      : Qt.platform.os === "osx" ? "Menlo"
                                      : "DejaVu Sans Mono"

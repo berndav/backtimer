@@ -13,7 +13,7 @@ qt_add_executable(appBacktimer
     src/main.cpp
 )
 
-set_source_files_properties(Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(Theme.qml Preferences.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
 qt_add_qml_module(appBacktimer
     URI Backtimer
@@ -36,6 +36,10 @@ qt_add_qml_module(appBacktimer
         HeaderLabel.qml
         RundownDelegate.qml
         TransportBar.qml
+        Preferences.qml
+        TimeOfDayBlock.qml
+        PreferencesDialog.qml
+        ColorRow.qml
     SOURCES
         src/timeutil.h
         src/rundownmodel.h
@@ -44,9 +48,20 @@ qt_add_qml_module(appBacktimer
         src/showclock.cpp
         src/ntpclient.h
         src/ntpclient.cpp
+        src/timecode.h
+        src/timecodetracker.h
+        src/timecodetracker.cpp
+        src/timecodereader.h
+        src/timecodereader.cpp
 )
 
 target_include_directories(appBacktimer PRIVATE src)
+
+# Seven-segment font for timecode (DSEG7, SIL Open Font License: fonts/DSEG-LICENSE.txt)
+qt_add_resources(appBacktimer "fonts"
+    PREFIX "/"
+    FILES fonts/DSEG7Classic-Bold.ttf
+)
 
 target_link_libraries(appBacktimer PRIVATE
     Qt6::Quick
@@ -66,3 +81,17 @@ install(TARGETS appBacktimer
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
+
+# Unit tests: cmake --build <dir> --target tst_timecode && ctest --test-dir <dir>
+find_package(Qt6 6.5 COMPONENTS Test)
+if(Qt6Test_FOUND)
+    enable_testing()
+    qt_add_executable(tst_timecode
+        tests/tst_timecode.cpp
+        src/timecodetracker.cpp
+    )
+    target_include_directories(tst_timecode PRIVATE src)
+    target_link_libraries(tst_timecode PRIVATE Qt6::Test)
+    set_target_properties(tst_timecode PROPERTIES MACOSX_BUNDLE FALSE)
+    add_test(NAME tst_timecode COMMAND tst_timecode)
+endif()

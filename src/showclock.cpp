@@ -1,6 +1,8 @@
 #include "showclock.h"
 #include "timeutil.h"
 
+#include <QSettings>
+
 namespace {
 
 QDateTime floorToSecond(const QDateTime &t)
@@ -19,8 +21,14 @@ QDateTime roundToSecond(const QDateTime &t)
 ShowClock::ShowClock(QObject *parent)
     : QObject(parent)
     , m_ntp(new NtpClient(this))
+    , m_timecode(new TimecodeReader(this))
+    , m_source(TimeSource(qBound(0, QSettings().value(QStringLiteral("clock/source"), 0).toInt(), 2)))
     , m_now(floorToSecond(sourceNow()))
 {
+    m_ntp->setEnabled(m_source == Ntp);
+    m_timecode->setEnabled(m_source == Timecode);
+    // Timecode locked or relocked: the time may have jumped, realign the tick.
+    connect(m_timecode, &TimecodeReader::jumped, this, [this] { tick(true); });
     // A new NTP offset moves the time of day: realign the tick to the new second.
     connect(m_ntp, &NtpClient::offsetChanged, this, [this] { tick(true); });
     m_ticker.setSingleShot(true);
@@ -29,11 +37,43 @@ ShowClock::ShowClock(QObject *parent)
     scheduleTick();
 }
 
-// The time-of-day source: the computer clock corrected by the NTP offset
-// (0 until the first reply, or with no server). House timecode will plug in here.
+// The one place the time of day is read. NTP adds its offset (0 until the
+// first reply). Timecode uses the reader's estimate (locked or freewheeling)
+// once it has locked at least once, and the computer clock until then.
 QDateTime ShowClock::sourceNow() const
 {
-    return QDateTime::currentDateTime().addMSecs(m_ntp->offsetMs());
+    const QDateTime system = QDateTime::currentDateTime();
+    switch (m_source) {
+    case Ntp:
+        return system.addMSecs(m_ntp->offsetMs());
+    case Timecode:
+        if (m_timecode->hasTime()) {
+            // Timecode has no date: take the day nearest the computer clock.
+            QDateTime tc(system.date(), QTime::fromMSecsSinceStartOfDay(int(m_timecode->timeOfDayMs())));
+            const qint64 diff = system.secsTo(tc);
+            if (diff > 12 * 3600)
+                tc = tc.addDays(-1);
+            else if (diff < -12 * 3600)
+                tc = tc.addDays(1);
+            return tc;
+        }
+        break;
+    case SystemClock:
+        break;
+    }
+    return system;
+}
+
+void ShowClock::setTimeSource(TimeSource source)
+{
+    if (m_source == source)
+        return;
+    m_source = source;
+    QSettings().setValue(QStringLiteral("clock/source"), int(source));
+    m_ntp->setEnabled(source == Ntp);
+    m_timecode->setEnabled(source == Timecode);
+    emit timeSourceChanged();
+    tick(true); // the second may have moved: realign at once
 }
 
 void ShowClock::setRundown(RundownModel *rundown)

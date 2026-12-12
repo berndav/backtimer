@@ -1,4 +1,5 @@
 #include <QColor>
+#include <QFontDatabase>
 #include <QGuiApplication>
 #include <QPalette>
 #include <QQmlApplicationEngine>
@@ -35,6 +36,10 @@ int main(int argc, char *argv[])
     QGuiApplication app(argc, argv);
     QGuiApplication::setApplicationName(QStringLiteral("Backtimer"));
     QGuiApplication::setOrganizationName(QStringLiteral("Backtimer"));
+
+    // Seven-segment font for timecode ("DSEG7 Classic").
+    if (QFontDatabase::addApplicationFont(QStringLiteral(":/fonts/DSEG7Classic-Bold.ttf")) < 0)
+        qWarning("Could not load the seven-segment timecode font");
 
     QQuickStyle::setStyle(QStringLiteral("Fusion"));
     QGuiApplication::setPalette(darkPalette());

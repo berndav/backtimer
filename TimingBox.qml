@@ -57,10 +57,8 @@ Rectangle {
             Layout.alignment: Qt.AlignTop
             spacing: 8
 
-            InfoBlock {
-                title: qsTr("TIME OF DAY")
-                value: root.clock.timeOfDay
-                valueSize: 36
+            TimeOfDayBlock {
+                clock: root.clock
             }
 
             // Red and counting up past the end while the rundown is still running.

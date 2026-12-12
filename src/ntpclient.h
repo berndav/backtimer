@@ -23,6 +23,7 @@ class NtpClient : public QObject
     QML_UNCREATABLE("NtpClient is owned by ShowClock")
 
     Q_PROPERTY(QString server READ server WRITE setServer NOTIFY serverChanged)
+    Q_PROPERTY(bool enabled READ isEnabled WRITE setEnabled NOTIFY enabledChanged)
     Q_PROPERTY(Status status READ status NOTIFY statusChanged)
     Q_PROPERTY(qint64 offsetMs READ offsetMs NOTIFY offsetChanged)
     Q_PROPERTY(int delayMs READ delayMs NOTIFY offsetChanged)
@@ -30,7 +31,7 @@ class NtpClient : public QObject
 
 public:
     enum Status {
-        Off,     // no server set: the computer clock is used as it is
+        Off,     // disabled or no server set: offset is 0
         Syncing, // waiting for the first reply
         Synced,  // offset is current
         Lost,    // had a sync, but the server has stopped answering
@@ -43,6 +44,10 @@ public:
     QString server() const { return m_server; }
     void setServer(const QString &server);
 
+    // Only polls while enabled (ShowClock enables it when NTP is the time source).
+    bool isEnabled() const { return m_enabled; }
+    void setEnabled(bool enabled);
+
     Status status() const { return m_status; }
     qint64 offsetMs() const { return m_offsetMs; }
     int delayMs() const { return m_delayMs; }
@@ -52,6 +57,7 @@ public:
 
 signals:
     void serverChanged();
+    void enabledChanged();
     void statusChanged();
     void offsetChanged();
 
@@ -70,6 +76,7 @@ private:
     void scheduleNext();
 
     QString m_server;
+    bool m_enabled = false;
     QUdpSocket m_socket;
     QTimer m_pollTimer;    // when to send the next request
     QTimer m_replyTimer;   // how long to wait for an answer
