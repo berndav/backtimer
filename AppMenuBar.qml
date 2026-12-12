@@ -11,6 +11,7 @@ MenuBar {
 
     signal quitRequested()
     signal preferencesRequested()
+    signal helpRequested()
 
     Menu {
         title: qsTr("&File")
@@ -103,6 +104,16 @@ MenuBar {
             shortcut: "F7"
             enabled: root.clock.running
             onTriggered: root.clock.next()
+        }
+    }
+
+    Menu {
+        title: qsTr("&Help")
+
+        Action {
+            text: qsTr("Backtimer &Help")
+            shortcut: StandardKey.HelpContents
+            onTriggered: root.helpRequested()
         }
     }
 }

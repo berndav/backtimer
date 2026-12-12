@@ -41,7 +41,10 @@ qt_add_qml_module(appBacktimer
         PreferencesDialog.qml
         ColorRow.qml
         TimecodeInputSettings.qml
+        HelpWindow.qml
     SOURCES
+        src/helptext.h
+        src/helptext.cpp
         src/timeutil.h
         src/rundownmodel.h
         src/rundownmodel.cpp
@@ -71,6 +74,12 @@ target_include_directories(appBacktimer PRIVATE src)
 qt_add_resources(appBacktimer "fonts"
     PREFIX "/"
     FILES fonts/DSEG7Classic-Bold.ttf
+)
+
+# User help shown by Help > Backtimer Help
+qt_add_resources(appBacktimer "help"
+    PREFIX "/"
+    FILES help/help.md
 )
 
 target_link_libraries(appBacktimer PRIVATE

@@ -40,12 +40,17 @@ ApplicationWindow {
         view: rundownView
         onQuitRequested: window.close()
         onPreferencesRequested: preferencesDialog.open()
+        onHelpRequested: helpWindow.showHelp()
     }
 
     PreferencesDialog {
         id: preferencesDialog
         clock: showClock
         anchors.centerIn: Overlay.overlay
+    }
+
+    HelpWindow {
+        id: helpWindow
     }
 
     onClosing: function (close) {

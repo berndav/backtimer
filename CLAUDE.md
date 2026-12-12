@@ -39,6 +39,7 @@ A Qt 6 C++/QML desktop app for backtiming a live TV show: an editable rundown of
 | `Main.qml` | Bootstrap only: creates `Rundown` (id `showRundown`) and `ShowClock` (id `showClock`) and wires the panels together |
 | `Theme.qml` | Singleton for colours, mono font, spacing and the **shared column widths** |
 | `Preferences.qml` | Singleton `Settings` (QtCore, category `preferences`): user-editable time-of-day colour and font per source plus the TC-lost colour, defaults from `Theme.tod*Default` / `Theme.monoFont` / `Theme.segmentFont`. Edited in `PreferencesDialog.qml` (Edit > Preferences…, with `ColorRow.qml` and `TimecodeInputSettings.qml`), which also sets the timecode input and the NTP server |
+| `help/help.md`, `src/helptext.*`, `HelpWindow.qml` | User help (Help > Backtimer Help, standard help shortcut). The Markdown is bundled as a resource; `HelpText` (QML singleton) converts it to rich text with paragraph/heading/table spacing, shown in a separate non-modal window. **Update `help/help.md` whenever user-visible behaviour, shortcuts or preferences change** |
 
 QML module URI is `Backtimer`. QML files live at the project root, C++ in `src/`.
 
