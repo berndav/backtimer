@@ -5,8 +5,9 @@ A Qt 6 C++/QML desktop app for backtiming a live TV show: an editable rundown of
 ## Build and run
 
 - Qt 6.5 or newer, CMake 3.21 or newer. Modules: Quick, QuickControls2 (QtQuick.Dialogs and QtCore are used from QML).
-- `cmake -S . -B build && cmake --build build`, or open `CMakeLists.txt` in Qt Creator.
-- Run with `./build/Backtimer [file.xml]`. A sample is in `examples/evening_news.xml` (27:10 of items in a 30:00 slot, so the planned pad is +2:50).
+- `cmake -S . -B build && cmake --build build`, or open `CMakeLists.txt` in Qt Creator. The CMake target is `appBacktimer`; the output is named `Backtimer`.
+- On this Mac `cmake` is not on the PATH: build from Qt Creator (build dir `build-Backtimer-GCC-Debug/`) or use `~/Qt/Tools/CMake/CMake.app/Contents/bin/cmake`.
+- Run with `./build/Backtimer [file.xml]` on Linux/Windows, or `./build/Backtimer.app/Contents/MacOS/Backtimer [file.xml]` on macOS (it builds as an app bundle). A sample is in `examples/evening_news.xml` (27:10 of items in a 30:00 slot, so the planned pad is +2:50).
 - **Every new `.qml` file must be added to `QML_FILES` in `CMakeLists.txt`**, and new C++ files to `SOURCES`. Re-run CMake afterwards.
 - Always build after a change. The first version of this project was written without a compiler, so treat any untested area with suspicion.
 
