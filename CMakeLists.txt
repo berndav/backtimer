@@ -5,7 +5,7 @@ project(Backtimer VERSION 0.2 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Quick QuickControls2)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Quick QuickControls2 Network)
 
 qt_standard_project_setup(REQUIRES 6.5)
 
@@ -42,6 +42,8 @@ qt_add_qml_module(appBacktimer
         src/rundownmodel.cpp
         src/showclock.h
         src/showclock.cpp
+        src/ntpclient.h
+        src/ntpclient.cpp
 )
 
 target_include_directories(appBacktimer PRIVATE src)
@@ -49,6 +51,7 @@ target_include_directories(appBacktimer PRIVATE src)
 target_link_libraries(appBacktimer PRIVATE
     Qt6::Quick
     Qt6::QuickControls2
+    Qt6::Network
 )
 
 set_target_properties(appBacktimer PROPERTIES

@@ -4,7 +4,7 @@ A Qt 6 C++/QML desktop app for backtiming a live TV show: an editable rundown of
 
 ## Build and run
 
-- Qt 6.5 or newer, CMake 3.21 or newer. Modules: Quick, QuickControls2 (QtQuick.Dialogs and QtCore are used from QML).
+- Qt 6.5 or newer, CMake 3.21 or newer. Modules: Quick, QuickControls2, Network (QtQuick.Dialogs and QtCore are used from QML).
 - `cmake -S . -B build && cmake --build build`, or open `CMakeLists.txt` in Qt Creator. The CMake target is `appBacktimer`; the output is named `Backtimer`.
 - On this Mac `cmake` is not on the PATH: build from Qt Creator (build dir `build-Backtimer-GCC-Debug/`) or use `~/Qt/Tools/CMake/CMake.app/Contents/bin/cmake`.
 - Run with `./build/Backtimer [file.xml]` on Linux/Windows, or `./build/Backtimer.app/Contents/MacOS/Backtimer [file.xml]` on macOS (it builds as an app bundle). A sample is in `examples/evening_news.xml` (27:10 of items in a 30:00 slot, so the planned pad is +2:50).
@@ -17,6 +17,7 @@ A Qt 6 C++/QML desktop app for backtiming a live TV show: an editable rundown of
 |---|---|
 | `src/rundownmodel.*` | `RundownModel` (QML name `Rundown`): QAbstractListModel of `ShowItem {number, description, seconds, bigTimer}`, plus show start/end times, totals, planned pad, per-row backtime, XML load/save, modified flag, file name |
 | `src/showclock.*` | `ShowClock`: ticker aligned to each second boundary, time of day, on-air item (QPersistentModelIndex), remaining time, live pad, projected end. Transport: `start(row)`, `stop()`, `toggle(row)`, `next()`, `backup()` |
+| `src/ntpclient.*` | `NtpClient` (owned by `ShowClock`, exposed as `showClock.ntp`): SNTP over UDP 123. Burst of 4 requests, then one every 64 s; the least-delay reply of the last 8 sets `offsetMs`. Server in QSettings `ntp/server` (default `pool.ntp.org`, empty = off). `status`: Off/Syncing/Synced/Lost/Failed. Logs to category `backtimer.ntp`. `ShowClock::sourceNow()` = computer clock + `offsetMs`, and a new offset forces a tick |
 | `src/timeutil.h` | Duration/clock parsing and formatting (shared by model and clock) |
 | `src/main.cpp` | Forces the Fusion style and sets a dark QPalette, then `loadFromModule("Backtimer", "Main")` |
 | `Main.qml` | Bootstrap only: creates `Rundown` (id `showRundown`) and `ShowClock` (id `showClock`) and wires the panels together |

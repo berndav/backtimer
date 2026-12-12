@@ -7,6 +7,7 @@
 #include <QTimer>
 #include <QtQml/qqmlregistration.h>
 
+#include "ntpclient.h"
 #include "rundownmodel.h"
 
 // Drives the live side of the show: time of day, which item is on air,
@@ -22,6 +23,7 @@ class ShowClock : public QObject
     QML_ELEMENT
 
     Q_PROPERTY(RundownModel *rundown READ rundown WRITE setRundown NOTIFY rundownChanged)
+    Q_PROPERTY(NtpClient *ntp READ ntp CONSTANT)
     Q_PROPERTY(bool running READ isRunning NOTIFY runningChanged)
     Q_PROPERTY(int currentIndex READ currentIndex NOTIFY currentIndexChanged)
 
@@ -59,6 +61,7 @@ public:
 
     RundownModel *rundown() const { return m_rundown; }
     void setRundown(RundownModel *rundown);
+    NtpClient *ntp() const { return m_ntp; }
 
     bool isRunning() const { return m_running; }
     int currentIndex() const { return m_current.isValid() ? m_current.row() : -1; }
@@ -108,6 +111,7 @@ private:
     QDateTime showEnd() const;
     TimeToMode timeTo(QDateTime *target) const;
 
+    NtpClient *m_ntp;      // declared before m_now: sourceNow() uses it
     QPointer<RundownModel> m_rundown;
     QPersistentModelIndex m_current;
     QDateTime m_itemStart; // whole second the on-air item started (snapped)

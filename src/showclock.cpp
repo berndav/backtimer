@@ -18,19 +18,22 @@ QDateTime roundToSecond(const QDateTime &t)
 
 ShowClock::ShowClock(QObject *parent)
     : QObject(parent)
+    , m_ntp(new NtpClient(this))
     , m_now(floorToSecond(sourceNow()))
 {
+    // A new NTP offset moves the time of day: realign the tick to the new second.
+    connect(m_ntp, &NtpClient::offsetChanged, this, [this] { tick(true); });
     m_ticker.setSingleShot(true);
     m_ticker.setTimerType(Qt::PreciseTimer);
     connect(&m_ticker, &QTimer::timeout, this, &ShowClock::onTick);
     scheduleTick();
 }
 
-// The time-of-day source. Today the computer clock; NTP and house timecode
-// will plug in here.
+// The time-of-day source: the computer clock corrected by the NTP offset
+// (0 until the first reply, or with no server). House timecode will plug in here.
 QDateTime ShowClock::sourceNow() const
 {
-    return QDateTime::currentDateTime();
+    return QDateTime::currentDateTime().addMSecs(m_ntp->offsetMs());
 }
 
 void ShowClock::setRundown(RundownModel *rundown)
