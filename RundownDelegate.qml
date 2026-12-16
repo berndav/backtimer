@@ -35,10 +35,15 @@ Rectangle {
     // Text field boxes: a shade darker than a coloured row, so the cells still show.
     readonly property color fieldColor: root.coloured ? Qt.darker(root.ruleBackground, 1.08) : Theme.fieldBase
 
-    signal lengthTabbedOut(bool forward)
+    // Tab goes number -> description -> length; past either end of the row.
+    signal rowTabbedOut(bool forward)
 
-    function focusLength(forward) {
-        lengthField.enter(forward)
+    // Tab into the row: forward on the number, backward on the length.
+    function enterRow(forward) {
+        if (forward)
+            numberField.enter(true)
+        else
+            lengthField.enter(false)
     }
 
     function select() {
@@ -73,15 +78,18 @@ Rectangle {
         spacing: Theme.spacing
 
         CellField {
+            id: numberField
             Layout.preferredWidth: Theme.colNumber
             sourceText: root.number
             textColor: root.textColor
             palette.base: root.fieldColor
             onFocusGained: root.select()
             onCommitted: entered => root.rundown.setNumber(root.index, entered)
+            onTabbedOut: forward => forward ? descriptionField.enter(true) : root.rowTabbedOut(false)
         }
 
         CellField {
+            id: descriptionField
             Layout.fillWidth: true
             sourceText: root.description
             textColor: root.textColor
@@ -89,6 +97,7 @@ Rectangle {
             placeholderText: qsTr("Description")
             onFocusGained: root.select()
             onCommitted: entered => root.rundown.setDescription(root.index, entered)
+            onTabbedOut: forward => forward ? lengthField.enter(true) : numberField.enter(false)
         }
 
         DigitEntryField {
@@ -106,7 +115,7 @@ Rectangle {
             ToolTip.text: qsTr("Tab in or triple-click: type digits from the right (110 = 01:10; 1.30 = 01:30).\nClick: overwrite from there. Double-click: type into that part.\nUp/Down, the wheel or the arrows step the time.")
             onFocusGained: root.select()
             onCommitted: entered => root.rundown.setLengthText(root.index, entered)
-            onTabbedOut: forward => root.lengthTabbedOut(forward)
+            onTabbedOut: forward => forward ? root.rowTabbedOut(true) : descriptionField.enter(false)
         }
 
         Label {

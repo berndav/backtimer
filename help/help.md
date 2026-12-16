@@ -77,6 +77,8 @@ You can change the colours and fonts in Preferences.
 
 ## Editing the rundown
 
+Click a number or description to edit it. **Enter** (or clicking away) keeps the change and **Esc** undoes it; both leave the field.
+
 Click a row to select it. Then use the buttons under the list or the Edit menu:
 
 | Command | Shortcut | |
@@ -135,7 +137,7 @@ Double-click the hours, minutes or seconds to change only that part. Typed digit
 
 ### Tab order
 
-Tab goes from one time field to the next: Show start → Show end → each item length down the rundown → back to Show start. Shift+Tab goes the other way. Tab skips the number and description cells.
+Tab goes from field to field: Show start → Show end → then along each rundown row (number → description → length), row by row down the rundown → back to Show start. Shift+Tab goes the other way. Tabbing into a number or description selects its text, so typing replaces it.
 
 ## Files
 

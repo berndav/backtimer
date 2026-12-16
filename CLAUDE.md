@@ -86,7 +86,7 @@ Everywhere:
 - Arrows: lengths have ▲▼ on the right (`sideSpinner`, width `Theme.lengthInset`, which the header and on-air bar also use as right padding so the columns line up), shown only while the row is selected; they step ss. Start/end have ▲ above and ▼ below each part (`sectionSpinners`, drawn outside the field; `TimeField` leaves `spinHeight` of margin). Arrows use `Qt.NoFocus`, give the field focus before stepping, and repeat while held.
 - All key presses are handled in `Keys.onPressed` so the TextInput never edits text itself. Clicks are read by a `TapHandler` (`tapCount` 1/2/3) after the TextInput has placed its cursor.
 
-**Tab order**: Tab goes from field to field (no stops inside a field): Show start → Show end → each item length down the rundown → back to Show start. Shift+Tab goes the opposite way. Tab from a time field skips the number and description cells. Each `DigitEntryField` emits `tabbedOut(forward)` on Tab/Shift+Tab and has `enter(forward)`; `TimingBox`, `BigTimerPanel` and `RundownView` pass these up and `Main.qml` joins the two ends.
+**Tab order**: Tab goes from field to field (no stops inside a field): Show start → Show end → then each rundown row left to right (number → description → length), row by row → back to Show start. Shift+Tab goes the opposite way. Each `DigitEntryField` and `CellField` emits `tabbedOut(forward)` on Tab/Shift+Tab and has `enter(forward)` (a `CellField` selects all its text). `RundownDelegate` chains its three fields and emits `rowTabbedOut`; `RundownView` (`enterRows`, `rowsTabbedOut`), `TimingBox` and `BigTimerPanel` pass these up and `Main.qml` joins the two ends.
 
 Lengths: `minDigits 4` (mm:ss), up to 6 digits (h:mm:ss). The model shows and saves lengths as `mm:ss` under an hour and `h:mm:ss` from an hour up (`TimeUtil::formatLength`), so 75 minutes is `1:15:00`. Start/end: 6 digits, must be under 24 h or the old value comes back.
 
@@ -97,7 +97,7 @@ Implementation notes:
 - `focusReason` is already set when `onActiveFocusChanged` runs (Qt sends the focus event first), which is how a tab-in is told apart from a click.
 - Properties named `left`/`right`/`range` on a Button delegate clash with FINAL base properties (load error), hence `partLeft` etc.
 
-Number and description cells use `CellField.qml` (ordinary text editing, commit on Enter or focus-out, Esc reverts).
+Number and description cells use `CellField.qml` (ordinary text editing, commit on Enter or focus-out, Esc reverts; Enter and Esc both leave the field).
 
 ## File format
 
