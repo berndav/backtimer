@@ -38,15 +38,15 @@ ApplicationWindow {
         clock: showClock
         fileActions: fileActions
         view: rundownView
+        transport: transportBar
         onQuitRequested: window.close()
-        onPreferencesRequested: preferencesDialog.open()
+        onPreferencesRequested: preferencesWindow.showPreferences()
         onHelpRequested: helpWindow.showHelp()
     }
 
-    PreferencesDialog {
-        id: preferencesDialog
+    PreferencesWindow {
+        id: preferencesWindow
         clock: showClock
-        anchors.centerIn: Overlay.overlay
     }
 
     HelpWindow {
@@ -92,9 +92,10 @@ ApplicationWindow {
         }
 
         TransportBar {
+            id: transportBar
             Layout.fillWidth: true
             clock: showClock
-            selectedRow: rundownView.selectedRow
+            view: rundownView
         }
     }
 

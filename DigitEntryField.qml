@@ -4,30 +4,37 @@ import QtQuick
 import QtQuick.Controls
 import Backtimer
 
-// Time entry with two modes.
+// Time entry (hh:mm:ss or mm:ss). How the field is entered sets the mode:
 //
-// SECTION mode (click on the hours, minutes or seconds digits, or Tab into the
-// field). The section is highlighted and typing only changes that section:
-// each digit enters at the right of the section and pushes its most
-// significant digit out (30, type 4 -> 04, type 5 -> 45).
+// WHOLE FIELD (Tab or Shift+Tab in, or triple-click). The whole value is
+// highlighted and digits enter calculator style: the first digit replaces
+// the value and each digit enters at the right, pushing earlier digits left
+// across the colons (1, 1, 0 -> 00:01, 00:11, 01:10). "." closes the part
+// being typed and moves it one place left; typing continues in the seconds
+// (1 . 3 0 -> 01:30; 1 . . -> 1:00:00). Backspace removes the last digit
+// typed (or the last "."), Delete clears to zero.
 //
-//   Tab / Shift+Tab     next / previous section; past the last (or first)
-//                       section, on to the next (or previous) time field
-//   Left / Right        previous / next section; Right past the seconds
-//                       switches to calculator mode
-//   Up / Down, wheel,   step the section by one (the wheel only while the
-//   ▲ / ▼ buttons       field has focus, so scrolling can't change a value)
-//   Backspace           removes the section's last digit (45 -> 04)
-//   Delete              sets the section to 00
+// OVERWRITE (single click). Editing starts at the click: each digit replaces
+// the digit under the cursor (shown highlighted) and moves right, skipping
+// colons, and stops after the last seconds digit. Backspace moves left and
+// zeroes that digit, Delete zeroes the digit under the cursor. Left/Right move
+// the cursor; "." jumps to the next part.
 //
-// CALCULATOR mode (click to the right of the last seconds digit). Digits enter
-// at the right of the whole value and push earlier digits left across the
-// colons: typing 1, 1, 0 shows 00:01 -> 00:11 -> 01:10. The first digit typed
-// replaces the value; Backspace removes the rightmost digit, Delete clears.
+// PART (double-click on hh, mm or ss). Only that part changes: each digit
+// enters at its right and pushes its first digit out (30, type 4 -> 04, type
+// 5 -> 45). Backspace shifts it right, Delete sets it to 00. Left/Right or "."
+// move to the neighbouring part.
 //
-// In both modes overflowing fields are normalised on commit by the model, so
-// 00:70 becomes 01:10. Changes are uncommitted (blue) until Enter or focus
-// out; Esc cancels.
+// Everywhere: Up/Down and the mouse wheel (only while the field has focus, so
+// scrolling the list can't change a value) step the part being edited, or
+// defaultSection, carrying into the next part. Tab / Shift+Tab leave the
+// field. Overflowing parts are normalised on commit by the model (00:70 ->
+// 01:10). Changes are uncommitted (blue) until Enter or focus out; Esc
+// cancels.
+//
+// Arrows: sideSpinner puts ▲▼ on the right that step the seconds (rundown
+// lengths); sectionSpinners puts ▲ above and ▼ below each part (show
+// start/end; the caller leaves spinHeight of room above and below).
 TextField {
     id: root
 
@@ -37,30 +44,32 @@ TextField {
     property bool dimmed: false
 
     property bool wrapDay: false        // true for clock times: step around midnight
-    property int defaultSection: 0      // for the ▲▼ buttons and wheel: 0 = ss, 1 = mm, 2 = hh
-    property bool spinButtons: false    // reserve space for the ▲▼ buttons
-    property bool spinButtonsVisible: spinButtons
+    property int defaultSection: 0      // for Up/Down and the wheel when no part is chosen: 0 = ss, 1 = mm, 2 = hh
+    property bool sideSpinner: false    // ▲▼ on the right, stepping the seconds
+    property bool sideSpinnerVisible: sideSpinner
+    property bool sectionSpinners: false // ▲ above and ▼ below each part
 
-    // "" (not focused), "section" or "calc"
+    // "" (not focused), "all", "overwrite" or "section"
     property string mode: ""
-    property int section: 0             // counted from the right: 0 = ss, 1 = mm, 2 = hh
+    property int section: 0             // part mode: counted from the right, 0 = ss, 1 = mm, 2 = hh
+    property int cursorPos: 0           // overwrite mode: index of the character to replace
 
     property bool editing: false
     property string editText: ""        // uncommitted value shown while editing
-    property string digits: ""          // calculator mode digits
-    property bool calcFresh: true       // calculator mode: next digit replaces the value
+    property var parts: [""]            // whole-field mode: digits typed per part ("." starts a new one)
+    property bool calcFresh: true       // whole-field mode: next digit replaces the value
 
-    readonly property int spinWidth: 16
+    readonly property int spinWidth: Theme.lengthInset
+    readonly property int spinHeight: 13
 
     signal committed(string entered)
     signal focusGained()
-    signal tabbedOut(bool forward)      // Tab past the last section, or Shift+Tab past the first
+    signal tabbedOut(bool forward)      // Tab or Shift+Tab: on to the next / previous field
 
-    // Focus this field as if tabbed into: forward starts on the leftmost
-    // section, backward on the seconds.
+    // Focus this field as if tabbed into (whole field highlighted).
     function enter(forward) {
         if (root.activeFocus)
-            root.enterSection(forward ? root.sectionCount() - 1 : 0)
+            root.enterAll()
         else
             root.forceActiveFocus(forward ? Qt.TabFocusReason : Qt.BacktabFocusReason)
     }
@@ -73,10 +82,6 @@ TextField {
             s = s.slice(0, -2)
         }
         return s + out
-    }
-
-    function digitsOf(value) {
-        return value.replace(/\D/g, "").replace(/^0+/, "")
     }
 
     // "a:b:c" -> seconds; fields may overflow, as in TimeUtil::parseFields.
@@ -93,20 +98,146 @@ TextField {
         return root.text.split(":").length
     }
 
+    function enterAll() {
+        root.mode = "all"
+        root.calcFresh = true
+        Qt.callLater(root.applySelection)
+    }
+
     function enterSection(index) {
         root.section = Math.max(0, Math.min(root.sectionCount() - 1, index))
         root.mode = "section"
         Qt.callLater(root.applySelection)
     }
 
-    function enterCalc() {
-        if (root.mode !== "calc")
-            root.calcFresh = true
-        root.mode = "calc"
+    function enterOverwrite(pos) {
+        root.mode = "overwrite"
+        root.cursorPos = root.skipColon(Math.max(0, Math.min(root.text.length, pos)))
         Qt.callLater(root.applySelection)
     }
 
-    // ---- section mode
+    // The part under character position pos (counted from the right).
+    function sectionAt(pos) {
+        let c = Math.min(pos, root.text.length - 1)
+        if (root.text[c] === ":")
+            c -= 1
+        return (root.text.slice(c + 1).match(/:/g) || []).length
+    }
+
+    // The part Up/Down and the wheel step.
+    function currentSection() {
+        if (root.mode === "section")
+            return root.section
+        if (root.mode === "overwrite")
+            return root.sectionAt(root.cursorPos)
+        return root.defaultSection
+    }
+
+    // Character range [first, last) of a part, counted from the right.
+    function sectionRange(index) {
+        const parts = root.text.split(":")
+        const i = parts.length - 1 - index
+        if (i < 0)
+            return null
+        let first = 0
+        for (let k = 0; k < i; ++k)
+            first += parts[k].length + 1
+        return { first: first, last: first + parts[i].length }
+    }
+
+    // ---- whole-field (calculator) mode
+
+    // Digits for the typed parts: every closed part is at least two digits.
+    function flatten(p) {
+        if (p.length === 1)
+            return p[0]
+        return p.slice(0, -1).map(s => s.padStart(2, "0")).join("") + p[p.length - 1].padStart(2, "0")
+    }
+
+    function setParts(p) {
+        const flat = root.flatten(p).replace(/^0+/, "")
+        if (flat.length > root.maxDigits)
+            return // too long: ignore the key
+        root.parts = p
+        root.calcFresh = false
+        root.setEdit(root.format(flat))
+        Qt.callLater(root.applySelection)
+    }
+
+    function calcDigit(d) {
+        const p = root.calcFresh ? [""] : root.parts.slice()
+        p[p.length - 1] += d
+        root.setParts(p)
+    }
+
+    function calcPoint() {
+        const p = root.calcFresh ? [""] : root.parts.slice()
+        p.push("")
+        root.setParts(p)
+    }
+
+    function calcBackspace() {
+        if (root.calcFresh) {
+            root.setParts([root.text.replace(/\D/g, "").replace(/^0+/, "").slice(0, -1)])
+            return
+        }
+        const p = root.parts.slice()
+        if (p[p.length - 1].length > 0)
+            p[p.length - 1] = p[p.length - 1].slice(0, -1)
+        else if (p.length > 1)
+            p.pop() // undo the "."
+        root.setParts(p)
+    }
+
+    // ---- overwrite mode
+
+    // Moves pos off a colon onto the next digit.
+    function skipColon(pos) {
+        return root.text[pos] === ":" ? pos + 1 : pos
+    }
+
+    function overwriteDigit(d) {
+        const c = root.skipColon(root.cursorPos)
+        if (c >= root.text.length)
+            return // stops after the seconds
+        root.setEdit(root.text.slice(0, c) + d + root.text.slice(c + 1))
+        root.cursorPos = root.skipColon(c + 1)
+        Qt.callLater(root.applySelection)
+    }
+
+    function overwriteBackspace() {
+        let c = root.cursorPos - 1
+        if (root.text[c] === ":")
+            c -= 1
+        if (c < 0)
+            return
+        root.setEdit(root.text.slice(0, c) + "0" + root.text.slice(c + 1))
+        root.cursorPos = c
+        Qt.callLater(root.applySelection)
+    }
+
+    function overwriteDelete() {
+        const c = root.skipColon(root.cursorPos)
+        if (c >= root.text.length)
+            return
+        root.setEdit(root.text.slice(0, c) + "0" + root.text.slice(c + 1))
+    }
+
+    function overwriteMove(delta) {
+        let c = root.cursorPos + delta
+        if (root.text[c] === ":")
+            c += delta
+        root.cursorPos = Math.max(0, Math.min(root.text.length, c))
+        Qt.callLater(root.applySelection)
+    }
+
+    function overwriteNextPart() {
+        const next = root.text.indexOf(":", root.cursorPos)
+        if (next >= 0)
+            root.enterOverwrite(next + 1)
+    }
+
+    // ---- part mode
 
     function sectionParts() {
         const parts = root.text.split(":")
@@ -137,11 +268,13 @@ TextField {
         root.setEdit(p.parts.join(":"))
     }
 
-    function step(delta) {
-        if (root.mode !== "section")
-            root.enterSection(root.defaultSection)
+    // ---- stepping (arrows, Up/Down, wheel)
+
+    // Steps part `index` (0 = ss) by delta, carrying, and leaves that part
+    // highlighted.
+    function step(delta, index) {
         const day = 24 * 3600
-        let secs = secondsOf(root.text) + delta * Math.pow(60, root.section)
+        let secs = secondsOf(root.text) + delta * Math.pow(60, index)
         if (root.wrapDay)
             secs = ((secs % day) + day) % day
         else
@@ -155,27 +288,13 @@ TextField {
             root.setEdit(pad(h) + ":" + pad(m) + ":" + pad(s))
         else // lengths: mm:ss under an hour, h:mm:ss from an hour up (as the model shows them)
             root.setEdit((h > 0 ? h + ":" + pad(m) : pad(m)) + ":" + pad(s))
+        root.enterSection(index)
     }
 
-    // ---- calculator mode
-
-    function pushDigit(d) {
-        root.digits = ((root.calcFresh ? "" : root.digits) + d).slice(-root.maxDigits)
-        root.calcFresh = false
-        root.setEdit(format(root.digits))
-    }
-
-    function backspace() {
-        const base = root.calcFresh ? digitsOf(root.text) : root.digits
-        root.digits = base.slice(0, -1)
-        root.calcFresh = false
-        root.setEdit(format(root.digits))
-    }
-
-    function clear() {
-        root.digits = ""
-        root.calcFresh = false
-        root.setEdit(format(""))
+    function stepFromButton(delta, index) {
+        if (!root.activeFocus)
+            root.forceActiveFocus(Qt.OtherFocusReason)
+        root.step(delta, index)
     }
 
     // ---- both
@@ -194,54 +313,59 @@ TextField {
         root.calcFresh = true
     }
 
-    // Character range [first, last) of a section, counted from the right.
-    function sectionRange(index) {
-        const parts = root.text.split(":")
-        const i = parts.length - 1 - index
-        if (i < 0)
-            return null
-        let first = 0
-        for (let k = 0; k < i; ++k)
-            first += parts[k].length + 1
-        return { first: first, last: first + parts[i].length }
-    }
-
-    // Section mode shows the section as the text selection; otherwise the
-    // cursor sits at the end. Called later because the TextInput's own mouse
-    // handling moves the cursor (clearing any selection) after our handlers run.
+    // Shows the mode: the whole value, the part, or the digit to be
+    // overwritten as the text selection. Called later because the TextInput's
+    // own mouse handling moves the cursor (clearing any selection) after our
+    // handlers run.
     function applySelection() {
         if (!root.activeFocus) {
             root.cursorPosition = root.text.length
             return
         }
-        const range = root.mode === "section" ? root.sectionRange(root.section) : null
-        if (range)
-            root.select(range.first, range.last)
-        else {
+        switch (root.mode) {
+        case "all":
+            if (root.calcFresh) {
+                root.selectAll()
+            } else {
+                root.deselect()
+                root.cursorPosition = root.text.length
+            }
+            break
+        case "section": {
+            const range = root.sectionRange(root.section)
+            if (range)
+                root.select(range.first, range.last)
+            break
+        }
+        case "overwrite": {
+            root.cursorPos = Math.min(root.cursorPos, root.text.length)
+            const c = root.skipColon(root.cursorPos)
+            if (c < root.text.length) {
+                root.select(c, c + 1)
+            } else {
+                root.deselect()
+                root.cursorPosition = root.text.length
+            }
+            break
+        }
+        default:
             root.deselect()
             root.cursorPosition = root.text.length
         }
-    }
-
-    function stepFromButton(delta) {
-        if (!root.activeFocus)
-            root.forceActiveFocus(Qt.OtherFocusReason)
-        root.step(delta)
     }
 
     text: editing ? editText : sourceText
     color: editing ? Theme.editing : dimmed ? Theme.textDim : Theme.text
     selectionColor: Theme.editing
     selectedTextColor: Theme.background
-    leftPadding: Theme.cellPadding + (spinButtons ? spinWidth : 0)
-    rightPadding: Theme.cellPadding + Theme.calcZone
+    leftPadding: Theme.cellPadding
+    rightPadding: Theme.cellPadding + (sideSpinner ? spinWidth : 0)
     font.family: Theme.monoFont
     horizontalAlignment: TextInput.AlignRight
     selectByMouse: false
     inputMethodHints: Qt.ImhDigitsOnly
 
     onTextChanged: Qt.callLater(root.applySelection)
-    onSectionChanged: Qt.callLater(root.applySelection)
     onModeChanged: Qt.callLater(root.applySelection)
     onReleased: Qt.callLater(root.applySelection)
 
@@ -250,11 +374,9 @@ TextField {
         if (activeFocus) {
             root.editing = false
             root.calcFresh = true
-            if (root.focusReason === Qt.TabFocusReason)
-                root.enterSection(root.sectionCount() - 1)
-            else if (root.focusReason === Qt.BacktabFocusReason)
-                root.enterSection(0)
-            // A mouse press has already chosen the mode in onPressed.
+            if (root.focusReason === Qt.TabFocusReason || root.focusReason === Qt.BacktabFocusReason)
+                root.enterAll()
+            // A click chooses the mode in the TapHandler.
             root.focusGained()
             Qt.callLater(root.applySelection)
         } else {
@@ -263,32 +385,29 @@ TextField {
         }
     }
 
-    // A click to the right of the last digit chooses calculator mode; a click
-    // on (or left of) the digits chooses the section under the mouse.
-    onPressed: function (event) {
-        const endX = root.leftPadding + root.positionToRectangle(root.text.length).x
-        if (event.x > endX) {
-            root.enterCalc()
-        } else {
-            const c = root.positionAt(event.x, event.y, TextInput.CursorOnCharacter)
-            root.enterSection((root.text.slice(c + 1).match(/:/g) || []).length)
+    // One click: overwrite from the click; two: that part; three: the whole
+    // field. The TextInput has already put its cursor under the mouse.
+    TapHandler {
+        acceptedButtons: Qt.LeftButton
+        onTapped: {
+            if (tapCount >= 3) {
+                root.enterAll()
+            } else if (tapCount === 2) {
+                root.enterSection(root.sectionAt(root.cursorPosition))
+            } else {
+                root.enterOverwrite(root.cursorPosition)
+            }
         }
     }
 
     // Handle every key ourselves so the TextInput never edits the text directly.
     Keys.onPressed: function (event) {
-        const inSection = root.mode === "section"
         const backward = event.key === Qt.Key_Backtab
                       || (event.key === Qt.Key_Tab && (event.modifiers & Qt.ShiftModifier))
         switch (event.key) {
         case Qt.Key_Tab:
         case Qt.Key_Backtab:
-            if (inSection && !backward && root.section > 0)
-                root.enterSection(root.section - 1)
-            else if (inSection && backward && root.section < root.sectionCount() - 1)
-                root.enterSection(root.section + 1)
-            else
-                root.tabbedOut(!backward) // the field commits when it loses focus
+            root.tabbedOut(!backward) // the field commits when it loses focus
             break
         case Qt.Key_Return:
         case Qt.Key_Enter:
@@ -299,38 +418,56 @@ TextField {
             root.focus = false
             break
         case Qt.Key_Backspace:
-            if (inSection)
+            if (root.mode === "section")
                 root.backspaceSection()
+            else if (root.mode === "overwrite")
+                root.overwriteBackspace()
             else
-                root.backspace()
+                root.calcBackspace()
             break
         case Qt.Key_Delete:
-            if (inSection)
+            if (root.mode === "section")
                 root.clearSection()
+            else if (root.mode === "overwrite")
+                root.overwriteDelete()
             else
-                root.clear()
+                root.setParts([""])
             break
         case Qt.Key_Up:
-            root.step(1)
+            root.step(1, root.currentSection())
             break
         case Qt.Key_Down:
-            root.step(-1)
+            root.step(-1, root.currentSection())
             break
         case Qt.Key_Left:
-            root.enterSection(inSection ? root.section + 1 : 0)
+            if (root.mode === "section")
+                root.enterSection(root.section + 1)
+            else if (root.mode === "overwrite")
+                root.overwriteMove(-1)
+            else
+                root.enterOverwrite(root.text.length - 1)
             break
         case Qt.Key_Right:
-            if (inSection && root.section > 0)
+            if (root.mode === "section")
                 root.enterSection(root.section - 1)
-            else
-                root.enterCalc()
+            else if (root.mode === "overwrite")
+                root.overwriteMove(1)
             break
         default:
             if (/^[0-9]$/.test(event.text)) {
-                if (inSection)
+                if (root.mode === "section")
                     root.typeInSection(event.text)
+                else if (root.mode === "overwrite")
+                    root.overwriteDigit(event.text)
                 else
-                    root.pushDigit(event.text)
+                    root.calcDigit(event.text)
+            } else if (event.text === ".") {
+                if (root.mode === "section")
+                    root.enterSection(root.section - 1)
+                else if (root.mode === "overwrite")
+                    root.overwriteNextPart()
+                else
+                    root.calcPoint()
             }
         }
         event.accepted = true
@@ -347,34 +484,63 @@ TextField {
             accumulated += event.angleDelta.y
             while (Math.abs(accumulated) >= 120) {
                 const dir = accumulated > 0 ? 1 : -1
-                root.step(dir)
+                root.step(dir, root.currentSection())
                 accumulated -= dir * 120
             }
         }
     }
 
+    component SpinButton: Button {
+        property int delta
+        property int part
+        padding: 0
+        flat: true
+        autoRepeat: true
+        focusPolicy: Qt.NoFocus
+        text: delta > 0 ? "▲" : "▼"
+        font.pixelSize: 8
+        palette.buttonText: Theme.textDim
+    }
+
+    // ▲▼ on the right: step the seconds.
     Column {
-        visible: root.spinButtons && root.spinButtonsVisible
-        anchors.left: parent.left
-        anchors.leftMargin: 2
+        visible: root.sideSpinner && root.sideSpinnerVisible
+        anchors.right: parent.right
+        anchors.rightMargin: 2
         anchors.verticalCenter: parent.verticalCenter
 
         Repeater {
             model: [1, -1]
 
-            delegate: Button {
+            delegate: SpinButton {
                 required property int modelData
                 width: root.spinWidth
                 height: Math.min(14, (root.height - 4) / 2)
-                padding: 0
-                flat: true
-                autoRepeat: true
-                focusPolicy: Qt.NoFocus
-                text: modelData > 0 ? "▲" : "▼"
-                font.pixelSize: 8
-                palette.buttonText: Theme.textDim
-                onClicked: root.stepFromButton(modelData)
+                delta: modelData
+                part: 0
+                onClicked: root.stepFromButton(delta, part)
             }
+        }
+    }
+
+    // ▲ above and ▼ below each part, outside the field.
+    Repeater {
+        model: root.sectionSpinners ? root.sectionCount() * 2 : 0
+
+        delegate: SpinButton {
+            id: partButton
+            required property int index
+            delta: partButton.index % 2 === 0 ? 1 : -1
+            part: Math.floor(partButton.index / 2)
+            // Over the part's digits; re-evaluated when the text or size changes.
+            readonly property var partRange: root.text.length > 0 && root.width > 0 ? root.sectionRange(part) : null
+            readonly property real partLeft: partRange ? root.leftPadding + root.positionToRectangle(partRange.first).x : 0
+            readonly property real partRight: partRange ? root.leftPadding + root.positionToRectangle(partRange.last).x : 0
+            x: partButton.partLeft
+            width: partButton.partRight - partButton.partLeft
+            y: partButton.delta > 0 ? -root.spinHeight - 1 : root.height + 1
+            height: root.spinHeight
+            onClicked: root.stepFromButton(delta, part)
         }
     }
 }

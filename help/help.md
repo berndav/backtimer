@@ -18,9 +18,16 @@ From top to bottom:
 | Key | Button | What it does |
 |---|---|---|
 | F5 | Start | Starts the show from the **selected** row. Click a row to select it. |
-| F5 | Stop | Stops timing. |
+| F5 | Pause | Holds the on-air item's remaining time. The badge on the on-air bar reads **PAUSED**. |
+| F5 | Resume | Carries on with the paused item from where it stopped. |
+| Shift+F5 | Stop | (Hold Shift while the show is running.) Stops the show. |
+| Shift+F5 | Reset | (Hold Shift while stopped or paused.) Stops the show and selects the first item, ready to start again. |
 | F6 | Backup | Goes back to the previous item and restarts it from its full length. On the first item, it restarts that item. |
 | F7 | Next Item | Puts the next item on air. On the last item, it ends the show. |
+
+Hold **Shift** and the Start/Pause button changes to show what a click will do (**Stop** or **Reset**).
+
+While paused, the time of day keeps running, and so does the pad: every second paused is a second less to spare. **Next** and **Backup** still work while paused; the new item waits at its full length until you resume.
 
 The transport buttons never take keyboard focus, so Space or Enter can't press them by accident. Use the F keys or click.
 
@@ -58,11 +65,11 @@ The **Backtime** column shows the time of day each item must start for the show 
 
 ## Time source
 
-The selector above the time of day chooses where the time comes from. Your choice is remembered.
+Choose where the time comes from with **Source** in Preferences (**Edit > Preferences…**). It isn't on the main screen, so it can't be changed by accident during a show. Your choice is remembered.
 
-- **System**: the computer's clock (white).
-- **NTP**: the computer's clock corrected from a network time server (yellow). The status beside the selector shows the correction, for example **+4 ms**, or **syncing…**, **lost**, **no reply** or **no server**. Set the server in Preferences.
-- **TC**: timecode from an external input (green seven-segment digits, `hh:mm:ss:ff`). The status shows the frame rate (**24**, **25**, **30 DF** or **30 NDF**) when locked.
+- **System clock**: the computer's clock (white).
+- **NTP**: the computer's clock corrected from a network time server (yellow). The status to the left of the TIME OF DAY label shows the correction, for example **+4 ms**, or **syncing…**, **lost**, **no reply** or **no server**. Set the server in Preferences.
+- **Timecode**: timecode from an external input (green seven-segment digits, `hh:mm:ss:ff`). The status shows the frame rate (**24**, **25**, **30 DF** or **30 NDF**) when locked.
   - **Red digits** mean the timecode has been lost and Backtimer is freewheeling, or it hasn't locked yet. Before the first lock, the computer clock is shown with **--** for frames.
   - The status shows **TC LOST** or **no TC input**.
 
@@ -90,23 +97,35 @@ The total of all item lengths is shown under the list.
 
 Item lengths and the show start and end use the same kind of time field. Changes show in blue until you commit them. **Enter**, **Tab** or clicking away commits the change, and **Esc** cancels it.
 
-### Typing into one part
+How you get into a time field decides how typing works.
 
-Click on the hours, minutes or seconds (or Tab into the field) to select that part. Typed digits fill that part from the right. With **30** selected, typing **4** gives **04**, and then **5** gives **45**.
+### Tab in (or triple-click): type the whole time
+
+Tab into the field, or triple-click it, and the whole time is highlighted. Type digits and they fill the time from the right, like a calculator. Typing **1**, **1**, **0** gives **00:01**, **00:11**, **01:10**. The first digit replaces the old value.
+
+- **.** (full stop) moves what you have typed one part to the left and carries on in the seconds. **1.30** gives **01:30**; **1..** gives **1:00:00**; **18.30.** gives **18:30:00**.
+- **Backspace** removes the last digit (or the last full stop). **Delete** clears to zero.
+
+### Click: overwrite from there
+
+A single click puts you on the digit you clicked, which is highlighted. Each digit you type replaces it and moves to the next, skipping the colons, and stops after the last seconds digit.
+
+- **Left** and **Right** move along. **.** jumps to the next part.
+- **Backspace** moves back and sets that digit to 0. **Delete** sets the highlighted digit to 0.
+
+### Double-click: type into one part
+
+Double-click the hours, minutes or seconds to change only that part. Typed digits fill it from the right: with **30** selected, typing **4** gives **04**, then **5** gives **45**.
 
 - **Backspace** shifts the part right (**45** → **04**). **Delete** sets it to **00**.
-- **Left** and **Right** move between parts.
-
-### Calculator entry
-
-Click just to the right of the seconds, or press Right from the seconds. Digits then fill the whole time from the right, like a calculator. Typing **1**, **1**, **0** gives **00:01**, **00:11**, **01:10**.
-
-- The first digit replaces the old value.
-- **Backspace** removes the last digit. **Delete** clears to zero.
+- **Left**, **Right** or **.** move to the next part.
 
 ### Stepping
 
-**Up**/**Down**, the ▲▼ buttons (hold to repeat) or the mouse wheel step the selected part up or down. Steps carry into the next part. The wheel only works on a field you have clicked into, so scrolling the rundown never changes a time.
+- Item lengths have ▲▼ arrows on the right (shown when the row is selected). They step the seconds, carrying into the minutes and hours.
+- Show start and end have a ▲ above and a ▼ below the hours, minutes and seconds. Each steps its own part.
+- Hold an arrow to repeat.
+- **Up**/**Down** and the mouse wheel step the part you are editing (the seconds of a length, or the minutes of start/end, if no part is chosen). The wheel only works on a field you have clicked into, so scrolling the rundown never changes a time.
 
 ### Rules
 
@@ -116,7 +135,7 @@ Click just to the right of the seconds, or press Right from the seconds. Digits 
 
 ### Tab order
 
-Tab moves through hours → minutes → seconds. Then it goes on to the next time field: Show start → Show end → each item length down the rundown → back to Show start. Shift+Tab goes the other way. Tab skips the number and description cells.
+Tab goes from one time field to the next: Show start → Show end → each item length down the rundown → back to Show start. Shift+Tab goes the other way. Tab skips the number and description cells.
 
 ## Files
 
@@ -129,19 +148,30 @@ Rundowns are saved as XML files.
 | Save | Ctrl+S (⌘S) |
 | Save As… | Ctrl+Shift+S (⇧⌘S) |
 
-- Open and Save As start in the folder you last used.
+- Open and Save As start in the folder you last used, or in the default folder (see *Preferences > Files*).
 - A `*` in the window title means there are unsaved changes. You'll be asked before they are lost.
 - Opening a file or starting a new one stops the show clock.
 
 ## Preferences
 
-Open it from **Edit > Preferences…** (⌘, on Mac).
+Open it from **Edit > Preferences…** (⌘, on Mac). It opens in its own window, which you can move aside and leave open during a show. Choose a section from the list on the left. Changes take effect at once. Esc closes the window.
 
-- **Time of day**: the colour and font for each time source, and the colour used when timecode is lost. **Default** puts one back.
-- **Timecode input**: the kind of input, the device and, if the device has several, the channel or connector. Press **Refresh** after connecting a device. The line underneath shows whether timecode is locked. The input only runs while the time source is TC.
+### Time Source
+
+- **Source**: where the time of day comes from: System clock, NTP or Timecode (see *Time source*).
+- **Timecode input**: the kind of input, the device and, if the device has several, the channel or connector. Press **Refresh** after connecting a device. The line underneath shows whether timecode is locked. The input only runs while the time source is Timecode.
   - **LTC on audio input**: LTC fed into any audio input, such as a USB audio interface. macOS will ask for microphone permission the first time.
   - **MIDI timecode (MTC)**: USB timecode readers and LTC-to-MTC converters that appear as MIDI devices (macOS).
   - **Blackmagic DeckLink**: timecode embedded in the SDI video (RP188, or VITC). Needs Blackmagic Desktop Video installed.
   - **AJA**: timecode embedded in the SDI video, or the card's LTC input. Needs the AJA driver. Backtimer only reads from the card and never changes its settings.
   - DeckLink and AJA only appear if this copy of Backtimer was built with their support.
 - **NTP server**: the network time server used when the time source is NTP, for example `pool.ntp.org`. Leave it empty to turn NTP off.
+
+### Appearance
+
+- **Time of day**: the colour and font for each time source, and the colour used when timecode is lost. **Default** puts one back.
+
+### Files
+
+- **Default folder**: where Open and Save As start. **Choose…** picks a folder; **Default** goes back to Documents.
+- **Open in last used folder**: when ticked (the default), Open and Save As start in the folder you last used, and in the default folder until you have opened or saved a file. When unticked, they always start in the default folder.

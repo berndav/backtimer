@@ -8,6 +8,7 @@ MenuBar {
     required property ShowClock clock
     required property FileActions fileActions
     required property RundownView view
+    required property TransportBar transport
 
     signal quitRequested()
     signal preferencesRequested()
@@ -89,9 +90,15 @@ MenuBar {
         title: qsTr("&Show")
 
         Action {
-            text: root.clock.running ? qsTr("S&top") : qsTr("&Start")
+            text: !root.clock.running ? qsTr("&Start")
+                  : root.clock.paused ? qsTr("&Resume") : qsTr("&Pause")
             shortcut: "F5"
-            onTriggered: root.clock.toggle(root.view.selectedRow)
+            onTriggered: root.transport.primaryAction()
+        }
+        Action {
+            text: root.transport.shiftStops ? qsTr("S&top") : qsTr("R&eset")
+            shortcut: "Shift+F5"
+            onTriggered: root.transport.shiftAction()
         }
         Action {
             text: qsTr("&Backup")

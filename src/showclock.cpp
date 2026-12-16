@@ -122,6 +122,7 @@ void ShowClock::start(int fromRow)
     if (!m_rundown || m_rundown->count() == 0)
         return;
     setCurrentRow(qBound(0, fromRow, m_rundown->count() - 1));
+    setPaused(false);
     setRunning(true);
     tick(true);
 }
@@ -129,17 +130,42 @@ void ShowClock::start(int fromRow)
 void ShowClock::stop()
 {
     m_current = QPersistentModelIndex();
+    setPaused(false);
     setRunning(false);
     emitCurrent();
     tick(true);
 }
 
+// Start / Pause / Resume (F5).
 void ShowClock::toggle(int fromRow)
 {
-    if (m_running)
-        stop();
-    else
+    if (!m_running)
         start(fromRow < 0 ? 0 : fromRow);
+    else if (m_paused)
+        resume();
+    else
+        pause();
+}
+
+// Freezes the on-air item's remaining time at what is showing. The time of
+// day, pad and projected end carry on with the wall clock.
+void ShowClock::pause()
+{
+    if (!m_running || m_paused)
+        return;
+    m_pausedElapsed = int(qMax<qint64>(0, m_itemStart.secsTo(m_now)));
+    setPaused(true);
+    tick(true);
+}
+
+// Carries on from the frozen remaining time, snapped to the nearest second.
+void ShowClock::resume()
+{
+    if (!m_running || !m_paused)
+        return;
+    m_itemStart = roundToSecond(sourceNow()).addSecs(-m_pausedElapsed);
+    setPaused(false);
+    tick(true);
 }
 
 void ShowClock::next()
@@ -162,11 +188,21 @@ void ShowClock::backup()
     tick(true);
 }
 
+// While paused the new item waits at its full length until Resume.
 void ShowClock::setCurrentRow(int row)
 {
     m_current = QPersistentModelIndex(m_rundown->index(row, 0));
     m_itemStart = roundToSecond(sourceNow());
+    m_pausedElapsed = 0;
     emitCurrent();
+}
+
+void ShowClock::setPaused(bool paused)
+{
+    if (m_paused == paused)
+        return;
+    m_paused = paused;
+    emit pausedChanged();
 }
 
 void ShowClock::setRunning(bool running)
@@ -282,7 +318,7 @@ int ShowClock::remainingSeconds() const
     const ShowItem *it = itemAt(currentIndex());
     if (!it)
         return 0;
-    const qint64 elapsed = qMax<qint64>(0, m_itemStart.secsTo(m_now));
+    const qint64 elapsed = m_paused ? m_pausedElapsed : qMax<qint64>(0, m_itemStart.secsTo(m_now));
     return int(it->seconds - elapsed);
 }
 
@@ -327,7 +363,8 @@ QDateTime ShowClock::projectedEnd() const
         return QDateTime(m_now.date(), m_rundown->startTime()).addSecs(m_rundown->totalSeconds());
     }
     // Before the snapped start is reached, count from the snapped start.
-    const QDateTime from = qMax(m_now, m_itemStart);
+    // While paused the remaining time is frozen, so count from now.
+    const QDateTime from = m_paused ? m_now : qMax(m_now, m_itemStart);
     const int remaining = qMax(0, remainingSeconds());
     return from.addSecs(remaining + m_rundown->secondsFrom(currentIndex() + 1));
 }

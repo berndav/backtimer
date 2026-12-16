@@ -4,9 +4,9 @@ import QtQuick.Layouts
 import Backtimer
 
 // Time of day drawn in the colour and font chosen for its source in
-// Preferences. The header line has the label on the left and, right-aligned
-// above the digits, a short status (TC rate or NTP state) and the source
-// selector (System / NTP / TC). Timecode shows frames (hh:mm:ss:ff) and turns
+// Preferences (where the source is also chosen). Label and digits are
+// right-aligned; a short status (TC rate or NTP state) sits left of the
+// label. Timecode shows frames (hh:mm:ss:ff) and turns
 // red while lost or not yet locked.
 ColumnLayout {
     id: root
@@ -71,16 +71,6 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: 8
 
-        // Top, so it lines up with the captions beside it in TimingBox.
-        Label {
-            Layout.alignment: Qt.AlignTop
-            text: qsTr("TIME OF DAY")
-            color: Theme.textDim
-            font.pixelSize: 11
-            font.bold: true
-            font.letterSpacing: 1
-        }
-
         Item {
             Layout.fillWidth: true
         }
@@ -90,6 +80,7 @@ ColumnLayout {
         Label {
             Layout.alignment: Qt.AlignVCenter
             Layout.preferredWidth: root.statusWidth
+            // Right-aligned so it sits just left of the label.
             horizontalAlignment: Text.AlignRight
             elide: Text.ElideRight
             font: statusMetrics.font
@@ -127,35 +118,19 @@ ColumnLayout {
             }
         }
 
-        ComboBox {
-            id: sourceBox
-            // No keyboard focus, so Space or arrows during a show can't switch it.
-            focusPolicy: Qt.NoFocus
-            font.pixelSize: 12
-            // Only as wide as its longest entry ("System") plus the arrow.
-            implicitContentWidthPolicy: ComboBox.WidestText
-            implicitWidth: sourceBox.implicitContentWidth + sourceBox.leftPadding + sourceBox.rightPadding
-            textRole: "text"
-            valueRole: "value"
-            model: [
-                { text: qsTr("System"), value: ShowClock.SystemClock },
-                { text: qsTr("NTP"), value: ShowClock.Ntp },
-                { text: qsTr("TC"), value: ShowClock.Timecode }
-            ]
-            // count makes this re-run once the model is loaded: indexOfValue()
-            // alone isn't tracked, so the box could stay blank.
-            currentIndex: sourceBox.count > 0 ? sourceBox.indexOfValue(root.clock.timeSource) : -1
-            onActivated: root.clock.timeSource = sourceBox.currentValue
-
-            ToolTip.visible: sourceBox.hovered && root.clock.timeSource !== ShowClock.SystemClock
-            ToolTip.delay: 500
-            ToolTip.text: root.isTimecode
-                          ? (root.tc.inputError.length > 0 ? root.tc.inputError : qsTr("Timecode input: Edit > Preferences"))
-                          : qsTr("Server: %1").arg(root.ntp.server.length > 0 ? root.ntp.server : qsTr("none"))
+        // Right-aligned, above the right edge of the digits.
+        Label {
+            Layout.alignment: Qt.AlignTop
+            text: qsTr("TIME OF DAY")
+            color: Theme.textDim
+            font.pixelSize: 11
+            font.bold: true
+            font.letterSpacing: 1
         }
     }
 
     Item {
+        Layout.alignment: Qt.AlignRight
         implicitWidth: valueText.implicitWidth
         implicitHeight: Math.ceil(referenceLine.height)
 

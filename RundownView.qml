@@ -23,6 +23,13 @@ ColumnLayout {
         return root.focusLength(forward ? 0 : root.rundown.count - 1, forward)
     }
 
+    function selectRow(row) {
+        if (row < 0 || row >= root.rundown.count)
+            return
+        list.currentIndex = row
+        list.positionViewAtIndex(row, ListView.Contain)
+    }
+
     function focusLength(row, forward) {
         list.currentIndex = row
         list.positionViewAtIndex(row, ListView.Contain)

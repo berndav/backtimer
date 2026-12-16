@@ -49,7 +49,7 @@ Rectangle {
 
         Label {
             Layout.preferredWidth: Theme.colLength
-            rightPadding: Theme.cellPadding + Theme.calcZone
+            rightPadding: Theme.cellPadding + Theme.lengthInset
             horizontalAlignment: Text.AlignRight
             text: root.clock.currentLengthText
             color: Theme.textDim
@@ -72,12 +72,12 @@ Rectangle {
             Layout.preferredWidth: Theme.colBig
             Layout.preferredHeight: 26
             radius: 3
-            color: root.live ? Theme.onAir : Theme.panelAlt
+            color: root.clock.paused ? Theme.pauseButton : root.live ? Theme.onAir : Theme.panelAlt
 
             Label {
                 anchors.centerIn: parent
-                text: root.live ? qsTr("ON AIR") : qsTr("OFF")
-                color: root.live ? "white" : Theme.textDim
+                text: root.clock.paused ? qsTr("PAUSED") : root.live ? qsTr("ON AIR") : qsTr("OFF")
+                color: root.clock.paused ? Theme.background : root.live ? "white" : Theme.textDim
                 font.pixelSize: 12
                 font.bold: true
                 font.letterSpacing: 1

@@ -28,6 +28,7 @@ class ShowClock : public QObject
     Q_PROPERTY(TimecodeReader *timecode READ timecode CONSTANT)
     Q_PROPERTY(TimeSource timeSource READ timeSource WRITE setTimeSource NOTIFY timeSourceChanged)
     Q_PROPERTY(bool running READ isRunning NOTIFY runningChanged)
+    Q_PROPERTY(bool paused READ isPaused NOTIFY pausedChanged)
     Q_PROPERTY(int currentIndex READ currentIndex NOTIFY currentIndexChanged)
 
     Q_PROPERTY(QString currentNumber READ currentNumber NOTIFY currentItemChanged)
@@ -77,7 +78,9 @@ public:
     TimeSource timeSource() const { return m_source; }
     void setTimeSource(TimeSource source);
 
+    // running: a show is in progress (an item is on air), paused or not.
     bool isRunning() const { return m_running; }
+    bool isPaused() const { return m_paused; }
     int currentIndex() const { return m_current.isValid() ? m_current.row() : -1; }
 
     QString currentNumber() const;
@@ -102,6 +105,8 @@ public:
     Q_INVOKABLE void start(int fromRow = 0);
     Q_INVOKABLE void stop();
     Q_INVOKABLE void toggle(int fromRow);
+    Q_INVOKABLE void pause();
+    Q_INVOKABLE void resume();
     Q_INVOKABLE void next();
     Q_INVOKABLE void backup();
 
@@ -109,6 +114,7 @@ signals:
     void rundownChanged();
     void timeSourceChanged();
     void runningChanged();
+    void pausedChanged();
     void currentIndexChanged();
     void currentItemChanged();
     void ticked();
@@ -120,6 +126,7 @@ private:
     QDateTime sourceNow() const;
     void setCurrentRow(int row);
     void setRunning(bool running);
+    void setPaused(bool paused);
     void emitCurrent();
     const ShowItem *itemAt(int row) const;
     QDateTime projectedEnd() const;
@@ -135,5 +142,7 @@ private:
     QTimer m_ticker;
     QDateTime m_now;       // current time of day, floored to the whole second
     bool m_running = false;
+    bool m_paused = false;
+    int m_pausedElapsed = 0; // while paused: whole seconds the on-air item had run
     int m_removedRow = -1;
 };

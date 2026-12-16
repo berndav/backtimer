@@ -76,11 +76,11 @@ Rectangle {
             dimmed: root.isDone
             minDigits: 4
             maxDigits: 6
-            spinButtons: true
-            spinButtonsVisible: root.isSelected || activeFocus
+            sideSpinner: true
+            sideSpinnerVisible: root.isSelected || activeFocus
             ToolTip.visible: hovered
             ToolTip.delay: 800
-            ToolTip.text: qsTr("Click minutes or seconds (or Tab in) to type into that part; Up/Down, the wheel or the arrows step it.\nClick right of the seconds to type digits that fill from the right (110 = 01:10).")
+            ToolTip.text: qsTr("Tab in or triple-click: type digits from the right (110 = 01:10; 1.30 = 01:30).\nClick: overwrite from there. Double-click: type into that part.\nUp/Down, the wheel or the arrows step the time.")
             onFocusGained: root.select()
             onCommitted: entered => root.rundown.setLengthText(root.index, entered)
             onTabbedOut: forward => root.lengthTabbedOut(forward)

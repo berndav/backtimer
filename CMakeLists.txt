@@ -38,7 +38,7 @@ qt_add_qml_module(appBacktimer
         TransportBar.qml
         Preferences.qml
         TimeOfDayBlock.qml
-        PreferencesDialog.qml
+        PreferencesWindow.qml
         ColorRow.qml
         TimecodeInputSettings.qml
         HelpWindow.qml
@@ -50,6 +50,8 @@ qt_add_qml_module(appBacktimer
         src/rundownmodel.cpp
         src/showclock.h
         src/showclock.cpp
+        src/keystate.h
+        src/keystate.cpp
         src/ntpclient.h
         src/ntpclient.cpp
         src/timecode.h

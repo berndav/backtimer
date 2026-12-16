@@ -35,12 +35,15 @@ ColumnLayout {
         maxDigits: 6
         wrapDay: true
         defaultSection: 1
-        spinButtons: true
+        sectionSpinners: true
+        // Room for the ▲ above and ▼ below each part.
+        Layout.topMargin: field.spinHeight + 1
+        Layout.bottomMargin: field.spinHeight + 1
         font.pixelSize: 26
         horizontalAlignment: TextInput.AlignHCenter
         ToolTip.visible: hovered
         ToolTip.delay: 800
-        ToolTip.text: qsTr("Click hours, minutes or seconds (or Tab in) to type into that part; Up/Down, the wheel or the arrows step it.\nClick right of the seconds to type digits that fill from the right (183000 = 18:30:00).")
+        ToolTip.text: qsTr("Tab in or triple-click: type digits from the right (183000 = 18:30:00; 18.30. = 18:30:00).\nClick: overwrite from there. Double-click: type into that part.\nUp/Down, the wheel or the arrows step the time.")
         onCommitted: entered => root.edited(entered)
         onTabbedOut: forward => root.tabbedOut(forward)
     }

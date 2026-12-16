@@ -3,7 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Backtimer
 
-// One row of PreferencesDialog: a name, a sample time in the colour and font,
+// One row of PreferencesWindow: a name, a sample time in the colour and font,
 // a font list, and buttons to change the colour or put the defaults back.
 RowLayout {
     id: root

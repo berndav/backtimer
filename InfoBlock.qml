@@ -11,10 +11,13 @@ ColumnLayout {
     property string value
     property color valueColor: Theme.text
     property int valueSize: 28
+    // Qt.AlignLeft or Qt.AlignRight: lines up caption and value on that side.
+    property int alignment: Qt.AlignLeft
 
     spacing: 2
 
     Label {
+        Layout.alignment: root.alignment
         text: root.title
         color: Theme.textDim
         font.pixelSize: 11
@@ -23,6 +26,7 @@ ColumnLayout {
     }
 
     Label {
+        Layout.alignment: root.alignment
         text: root.value
         color: root.valueColor
         font.family: Theme.monoFont

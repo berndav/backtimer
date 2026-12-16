@@ -3,7 +3,7 @@ import QtQuick
 import QtCore
 import Backtimer
 
-// User preferences, saved between runs. Edited in PreferencesDialog.
+// User preferences, saved between runs. Edited in PreferencesWindow.
 Settings {
     id: root
 
@@ -17,6 +17,10 @@ Settings {
     property string todSystemFont: Theme.monoFont
     property string todNtpFont: Theme.monoFont
     property string todTimecodeFont: Theme.segmentFont
+
+    // Files: where Open / Save As start. Empty = Documents.
+    property url defaultFolder
+    property bool openInLastFolder: true
 
     function todColor(source) {
         switch (source) {

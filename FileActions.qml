@@ -63,16 +63,20 @@ Item {
     }
 
     // Folder of the last file opened or saved through a dialog, saved across
-    // runs. Both dialogs start there (Documents until the first use).
+    // runs. Both dialogs start there if Preferences.openInLastFolder is on;
+    // otherwise (or before the first use) in Preferences.defaultFolder, or
+    // Documents if that isn't set.
     Settings {
         id: fileSettings
         category: "files"
         property url lastFolder
     }
 
-    readonly property url startFolder: fileSettings.lastFolder.toString().length > 0
+    readonly property url startFolder: Preferences.openInLastFolder && fileSettings.lastFolder.toString().length > 0
                                        ? fileSettings.lastFolder
-                                       : StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
+                                       : Preferences.defaultFolder.toString().length > 0
+                                         ? Preferences.defaultFolder
+                                         : StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
 
     function rememberFolder(fileUrl) {
         const s = fileUrl.toString()

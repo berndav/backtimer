@@ -85,6 +85,7 @@ Rectangle {
                 value: root.clock.timeToText.length > 0 ? root.clock.timeToText : " "
                 valueColor: root.clock.timeToMode === ShowClock.TimePastEnd ? Theme.over : Theme.text
                 valueSize: 26 // same as show start/end
+                alignment: Qt.AlignRight // under the time of day
             }
         }
     }

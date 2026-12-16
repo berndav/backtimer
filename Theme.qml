@@ -18,6 +18,8 @@ QtObject {
     readonly property color onTime: "#4caf50"
     readonly property color startButton: "#2e7d32"
     readonly property color stopButton: "#c62828"
+    readonly property color pauseButton: "#f2b134"  // amber, dark text
+    readonly property color resetButton: "#455a64"
 
     // Default time-of-day colour and font for each time source. The user's
     // choices are in Preferences; these are what "Default" restores.
@@ -38,7 +40,7 @@ QtObject {
     // Extra right padding on time fields: clicking there (right of the last
     // digit) starts calculator-style entry. Length labels use it too so the
     // length column lines up.
-    readonly property int calcZone: 10
+    readonly property int lengthInset: 16
 
     // Column widths shared by the header, the rows and the on-air bar
     readonly property int colNumber: 70

@@ -3,7 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Backtimer
 
-// Timecode input choice for PreferencesDialog: kind of input, device and,
+// Timecode input choice for PreferencesWindow: kind of input, device and,
 // where the device has several, which channel or connector.
 GridLayout {
     id: root
@@ -90,7 +90,7 @@ GridLayout {
         visible: text.length > 0
         color: root.reader.inputError.length > 0 ? Theme.over : Theme.textDim
         text: root.reader.inputError.length > 0 ? root.reader.inputError
-              : !root.reader.enabled ? qsTr("Used when the time source is TC.")
+              : !root.reader.enabled ? qsTr("Used when the time source is Timecode.")
               : root.reader.status === TimecodeReader.Locked ? qsTr("Locked, %1").arg(root.reader.rateText)
               : root.reader.status === TimecodeReader.Freewheel ? qsTr("Signal lost")
               : qsTr("Waiting for timecode…")
