@@ -70,9 +70,10 @@ ApplicationWindow {
             Layout.fillWidth: true
             rundown: showRundown
             clock: showClock
-            // Tab order: show start, show end, then each item length, wrapping round.
+            // Tab order: show start, show end, then each row's number,
+            // description and length, row by row, wrapping round.
             onTimingTabbedOut: forward => {
-                if (!rundownView.enterLengths(forward))
+                if (!rundownView.enterRows(forward))
                     bigTimerPanel.enterTiming(forward)
             }
         }
@@ -88,7 +89,7 @@ ApplicationWindow {
             Layout.fillHeight: true
             rundown: showRundown
             clock: showClock
-            onLengthsTabbedOut: forward => bigTimerPanel.enterTiming(forward)
+            onRowsTabbedOut: forward => bigTimerPanel.enterTiming(forward)
         }
 
         TransportBar {

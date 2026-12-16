@@ -9,6 +9,10 @@ ColumnLayout {
 
     property string title
     property string value
+    // Side of the field the caption sits on (Qt.AlignLeft or Qt.AlignRight).
+    property int titleAlignment: Qt.AlignLeft
+    // Side of the box the digits sit on (TextInput.AlignLeft / AlignRight / AlignHCenter).
+    property int digitsAlignment: TextInput.AlignHCenter
 
     signal edited(string time)
     signal tabbedOut(bool forward)
@@ -20,6 +24,7 @@ ColumnLayout {
     spacing: 2
 
     Label {
+        Layout.alignment: root.titleAlignment
         text: root.title
         color: Theme.textDim
         font.pixelSize: 11
@@ -27,9 +32,17 @@ ColumnLayout {
         font.letterSpacing: 1
     }
 
+    // Width of the widest value, so the box hugs the digits.
+    TextMetrics {
+        id: digitsMetrics
+        font: field.font
+        text: "00:00:00"
+    }
+
     DigitEntryField {
         id: field
-        Layout.preferredWidth: 168
+        // Just the digits plus the field's own padding and a few pixels each side.
+        Layout.preferredWidth: Math.ceil(digitsMetrics.advanceWidth) + field.leftPadding + field.rightPadding + 8
         sourceText: root.value
         minDigits: 6
         maxDigits: 6
@@ -40,10 +53,8 @@ ColumnLayout {
         Layout.topMargin: field.spinHeight + 1
         Layout.bottomMargin: field.spinHeight + 1
         font.pixelSize: 26
-        horizontalAlignment: TextInput.AlignHCenter
-        ToolTip.visible: hovered
-        ToolTip.delay: 800
-        ToolTip.text: qsTr("Tab in or triple-click: type digits from the right (183000 = 18:30:00; 18.30. = 18:30:00).\nClick: overwrite from there. Double-click: type into that part.\nUp/Down, the wheel or the arrows step the time.")
+        horizontalAlignment: root.digitsAlignment
+        tipText: Tooltips.startEndField
         onCommitted: entered => root.edited(entered)
         onTabbedOut: forward => root.tabbedOut(forward)
     }

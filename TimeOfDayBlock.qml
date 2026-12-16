@@ -4,14 +4,17 @@ import QtQuick.Layouts
 import Backtimer
 
 // Time of day drawn in the colour and font chosen for its source in
-// Preferences (where the source is also chosen). Label and digits are
-// right-aligned; a short status (TC rate or NTP state) sits left of the
-// label. Timecode shows frames (hh:mm:ss:ff) and turns
+// Preferences (where the source is also chosen). Label and digits line up on
+// one side (`alignment`), with a short status (TC rate or NTP state) beside
+// the label. Timecode shows frames (hh:mm:ss:ff) and turns
 // red while lost or not yet locked.
 ColumnLayout {
     id: root
 
     required property ShowClock clock
+    // Qt.AlignRight: label and digits on the right, status left of the label.
+    // Qt.AlignLeft: mirrored (label and digits on the left, status after it).
+    property int alignment: Qt.AlignRight
 
     readonly property NtpClient ntp: root.clock.ntp
     readonly property TimecodeReader tc: root.clock.timecode
@@ -70,6 +73,8 @@ ColumnLayout {
     RowLayout {
         Layout.fillWidth: true
         spacing: 8
+        // The items below are in right-aligned order; mirror them for left.
+        layoutDirection: root.alignment === Qt.AlignLeft ? Qt.RightToLeft : Qt.LeftToRight
 
         Item {
             Layout.fillWidth: true
@@ -80,8 +85,8 @@ ColumnLayout {
         Label {
             Layout.alignment: Qt.AlignVCenter
             Layout.preferredWidth: root.statusWidth
-            // Right-aligned so it sits just left of the label.
-            horizontalAlignment: Text.AlignRight
+            // Against the label, whichever side it's on.
+            horizontalAlignment: root.alignment === Qt.AlignLeft ? Text.AlignLeft : Text.AlignRight
             elide: Text.ElideRight
             font: statusMetrics.font
             color: {
@@ -130,7 +135,7 @@ ColumnLayout {
     }
 
     Item {
-        Layout.alignment: Qt.AlignRight
+        Layout.alignment: root.alignment
         implicitWidth: valueText.implicitWidth
         implicitHeight: Math.ceil(referenceLine.height)
 

@@ -68,7 +68,7 @@ The **Backtime** column shows the time of day each item must start for the show 
 Choose where the time comes from with **Source** in Preferences (**Edit > Preferences…**). It isn't on the main screen, so it can't be changed by accident during a show. Your choice is remembered.
 
 - **System clock**: the computer's clock (white).
-- **NTP**: the computer's clock corrected from a network time server (yellow). The status to the left of the TIME OF DAY label shows the correction, for example **+4 ms**, or **syncing…**, **lost**, **no reply** or **no server**. Set the server in Preferences.
+- **NTP**: the computer's clock corrected from a network time server (yellow). The status beside the TIME OF DAY label shows the correction, for example **+4 ms**, or **syncing…**, **lost**, **no reply** or **no server**. Set the server in Preferences.
 - **Timecode**: timecode from an external input (green seven-segment digits, `hh:mm:ss:ff`). The status shows the frame rate (**24**, **25**, **30 DF** or **30 NDF**) when locked.
   - **Red digits** mean the timecode has been lost and Backtimer is freewheeling, or it hasn't locked yet. Before the first lock, the computer clock is shown with **--** for frames.
   - The status shows **TC LOST** or **no TC input**.
@@ -76,6 +76,8 @@ Choose where the time comes from with **Source** in Preferences (**Edit > Prefer
 You can change the colours and fonts in Preferences.
 
 ## Editing the rundown
+
+Click a number or description to edit it. **Enter** (or clicking away) keeps the change and **Esc** undoes it; both leave the field.
 
 Click a row to select it. Then use the buttons under the list or the Edit menu:
 
@@ -95,7 +97,7 @@ The total of all item lengths is shown under the list.
 
 ## Entering times
 
-Item lengths and the show start and end use the same kind of time field. Changes show in blue until you commit them. **Enter**, **Tab** or clicking away commits the change, and **Esc** cancels it.
+Item lengths and the show start and end use the same kind of time field. Changes show in blue until you commit them. **Enter**, **Tab** or clicking away commits the change, and **Esc** cancels it. Enter and Esc both leave the field.
 
 How you get into a time field decides how typing works.
 
@@ -135,7 +137,7 @@ Double-click the hours, minutes or seconds to change only that part. Typed digit
 
 ### Tab order
 
-Tab goes from one time field to the next: Show start → Show end → each item length down the rundown → back to Show start. Shift+Tab goes the other way. Tab skips the number and description cells.
+Tab goes from field to field: Show start → Show end → then along each rundown row (number → description → length), row by row down the rundown → back to Show start. Shift+Tab goes the other way. Tabbing into a number or description selects its text, so typing replaces it.
 
 ## Files
 
@@ -156,6 +158,10 @@ Rundowns are saved as XML files.
 
 Open it from **Edit > Preferences…** (⌘, on Mac). It opens in its own window, which you can move aside and leave open during a show. Choose a section from the list on the left. Changes take effect at once. Esc closes the window.
 
+### General
+
+- **Show tooltips**: the hints that appear when the mouse rests on a time field or button. A hint is never shown over a time field you are typing in.
+
 ### Time Source
 
 - **Source**: where the time of day comes from: System clock, NTP or Timecode (see *Time source*).
@@ -170,6 +176,17 @@ Open it from **Edit > Preferences…** (⌘, on Mac). It opens in its own window
 ### Appearance
 
 - **Time of day**: the colour and font for each time source, and the colour used when timecode is lost. **Default** puts one back.
+
+### Item Colours
+
+Colour rundown items by how their description starts. An item whose description starts with **EVS-SOT** is light green, and one starting with **COMMERCIAL** is light cyan, with dark text. Upper or lower case doesn't matter.
+
+- **Starts with**: the text to look for at the start of the description.
+- **Background…** and **Text…** choose the row's colours. The sample shows how a row will look.
+- **Add** adds a rule, **Remove** deletes one, and **Defaults** puts back the two standard rules.
+- If more than one rule matches, the first in the list is used.
+
+A coloured row keeps its colour when it is selected (blue border) or on air. The item on air always has a red border and a red bar on its left. Items already done fade.
 
 ### Files
 

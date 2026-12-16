@@ -14,13 +14,14 @@ ColumnLayout {
 
     readonly property int selectedRow: list.currentIndex
 
-    // Tab moves down the item lengths only; past the first or last it leaves.
-    signal lengthsTabbedOut(bool forward)
+    // Tab goes along each row (number, description, length), row by row;
+    // past the first or last row it leaves.
+    signal rowsTabbedOut(bool forward)
 
-    function enterLengths(forward) {
+    function enterRows(forward) {
         if (root.rundown.count === 0)
             return false
-        return root.focusLength(forward ? 0 : root.rundown.count - 1, forward)
+        return root.focusRow(forward ? 0 : root.rundown.count - 1, forward)
     }
 
     function selectRow(row) {
@@ -30,22 +31,22 @@ ColumnLayout {
         list.positionViewAtIndex(row, ListView.Contain)
     }
 
-    function focusLength(row, forward) {
+    function focusRow(row, forward) {
         list.currentIndex = row
         list.positionViewAtIndex(row, ListView.Contain)
         const item = list.itemAtIndex(row) as RundownDelegate
         if (!item)
             return false
-        item.focusLength(forward)
+        item.enterRow(forward)
         return true
     }
 
-    function tabFromLength(row, forward) {
+    function tabFromRow(row, forward) {
         const next = row + (forward ? 1 : -1)
         if (next < 0 || next >= root.rundown.count)
-            root.lengthsTabbedOut(forward)
+            root.rowsTabbedOut(forward)
         else
-            root.focusLength(next, forward)
+            root.focusRow(next, forward)
     }
 
     function addItem() {
@@ -103,7 +104,7 @@ ColumnLayout {
             width: list.width
             rundown: root.rundown
             onAirIndex: root.clock.currentIndex
-            onLengthTabbedOut: forward => root.tabFromLength(rowDelegate.index, forward)
+            onRowTabbedOut: forward => root.tabFromRow(rowDelegate.index, forward)
         }
     }
 
