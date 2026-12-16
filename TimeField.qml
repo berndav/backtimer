@@ -30,9 +30,17 @@ ColumnLayout {
         font.letterSpacing: 1
     }
 
+    // Width of the widest value, so the box hugs the digits.
+    TextMetrics {
+        id: digitsMetrics
+        font: field.font
+        text: "00:00:00"
+    }
+
     DigitEntryField {
         id: field
-        Layout.preferredWidth: 168
+        // Just the digits plus the field's own padding and a few pixels each side.
+        Layout.preferredWidth: Math.ceil(digitsMetrics.advanceWidth) + field.leftPadding + field.rightPadding + 8
         sourceText: root.value
         minDigits: 6
         maxDigits: 6
