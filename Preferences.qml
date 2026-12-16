@@ -18,6 +18,9 @@ Settings {
     property string todNtpFont: Theme.monoFont
     property string todTimecodeFont: Theme.segmentFont
 
+    // General: hover tooltips on fields and buttons.
+    property bool showTooltips: true
+
     // Item colours: JSON list of { prefix, background, text }, first match
     // wins. Edited through setItemColourRules().
     property string itemColourRules: JSON.stringify(Theme.itemColourDefaults)

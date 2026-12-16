@@ -110,9 +110,7 @@ Rectangle {
             maxDigits: 6
             sideSpinner: true
             sideSpinnerVisible: root.isSelected || activeFocus
-            ToolTip.visible: hovered
-            ToolTip.delay: 800
-            ToolTip.text: qsTr("Tab in or triple-click: type digits from the right (110 = 01:10; 1.30 = 01:30).\nClick: overwrite from there. Double-click: type into that part.\nUp/Down, the wheel or the arrows step the time.")
+            tipText: qsTr("Tab in or triple-click: type digits from the right (110 = 01:10; 1.30 = 01:30).\nClick: overwrite from there. Double-click: type into that part.\nUp/Down, the wheel or the arrows step the time.")
             onFocusGained: root.select()
             onCommitted: entered => root.rundown.setLengthText(root.index, entered)
             onTabbedOut: forward => forward ? root.rowTabbedOut(true) : descriptionField.enter(false)
@@ -139,7 +137,7 @@ Rectangle {
                 palette.base: root.fieldColor
                 palette.text: root.textColor
                 palette.windowText: root.textColor
-                ToolTip.visible: hovered
+                ToolTip.visible: Preferences.showTooltips && hovered
                 ToolTip.delay: 800
                 ToolTip.text: qsTr("Show the large countdown while this item is on air")
                 onToggled: {

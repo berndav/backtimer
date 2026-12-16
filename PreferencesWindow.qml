@@ -18,7 +18,7 @@ ApplicationWindow {
     // Which Preferences colour property the colour dialog is editing.
     property string editingKey
 
-    readonly property var sections: [qsTr("Time Source"), qsTr("Appearance"), qsTr("Item Colours"), qsTr("Files")]
+    readonly property var sections: [qsTr("General"), qsTr("Time Source"), qsTr("Appearance"), qsTr("Item Colours"), qsTr("Files")]
 
     // Item colour rule being edited by the colour dialog (-1: none) and which
     // of its colours ("background" or "text").
@@ -134,6 +134,32 @@ ApplicationWindow {
             Layout.fillHeight: true
             Layout.margins: 24
             currentIndex: sectionList.currentIndex
+
+            // General: settings that don't belong to one part of the window.
+            ColumnLayout {
+                spacing: 14
+
+                SectionLabel {
+                    text: qsTr("GENERAL")
+                }
+
+                CheckBox {
+                    text: qsTr("Show tooltips")
+                    checked: Preferences.showTooltips
+                    onToggled: Preferences.showTooltips = checked
+                }
+
+                Label {
+                    Layout.maximumWidth: 520
+                    wrapMode: Text.Wrap
+                    color: Theme.textDim
+                    text: qsTr("Hints shown when the mouse rests on a time field or button. They are never shown over a field you are typing in.")
+                }
+
+                Item {
+                    Layout.fillHeight: true
+                }
+            }
 
             // Time Source: where the time of day comes from, and the settings
             // for the NTP and timecode sources.

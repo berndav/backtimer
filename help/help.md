@@ -158,6 +158,10 @@ Rundowns are saved as XML files.
 
 Open it from **Edit > Preferences…** (⌘, on Mac). It opens in its own window, which you can move aside and leave open during a show. Choose a section from the list on the left. Changes take effect at once. Esc closes the window.
 
+### General
+
+- **Show tooltips**: the hints that appear when the mouse rests on a time field or button. A hint is never shown over a time field you are typing in.
+
 ### Time Source
 
 - **Source**: where the time of day comes from: System clock, NTP or Timecode (see *Time source*).

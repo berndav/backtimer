@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 import QtTest
 import Backtimer
 
@@ -61,6 +62,24 @@ Item {
             compare(f.mode, "section"); compare(f.section, 2)
             keyClick(Qt.Key_9)
             compare(f.text, "89:30:00") // the digit enters at the right of the part: 18 -> 89
+        }
+
+        function test_tooltipNeverOverField() {
+            f.tipText = "help"
+            mouseMove(f, f.width / 2, f.height / 2)
+            const tip = f.data.find(c => c instanceof ToolTip) // a popup, so not in children
+            verify(tip)
+            tryVerify(() => tip.opened, 3000)
+            verify(tip.y + tip.height <= 0 || tip.y >= f.height, "tooltip overlaps the field")
+            mouseClick(f, xOf(f, 3), f.height / 2)          // editing: tooltip goes away
+            tryVerify(() => !tip.visible, 2000)
+            Preferences.showTooltips = false
+            f.focus = false
+            mouseMove(f, f.width / 2 + 1, f.height / 2)
+            wait(1200)
+            verify(!tip.visible)
+            Preferences.showTooltips = true
+            f.tipText = ""
         }
 
         function test_tripleClickWhole() {

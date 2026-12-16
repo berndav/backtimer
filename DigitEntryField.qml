@@ -63,6 +63,11 @@ TextField {
     readonly property int spinWidth: Theme.lengthInset
     readonly property int spinHeight: 13
 
+    // Help shown on hover (if Preferences.showTooltips). Never while the
+    // field is being edited, and never over the field: above it, or below if
+    // there's no room above (outside the ▲▼ part arrows either way).
+    property string tipText
+
     signal committed(string entered)
     signal focusGained()
     signal tabbedOut(bool forward)      // Tab or Shift+Tab: on to the next / previous field
@@ -505,6 +510,19 @@ TextField {
                 accumulated -= dir * 120
             }
         }
+    }
+
+    ToolTip {
+        id: tip
+        readonly property int clearance: (root.sectionSpinners ? root.spinHeight + 1 : 0) + 4
+        // Room above the field in the window (re-read whenever it's shown).
+        readonly property bool fitsAbove: tip.visible
+                                          && root.mapToItem(null, 0, 0).y - tip.clearance - tip.implicitHeight >= 4
+        visible: Preferences.showTooltips && root.tipText.length > 0 && root.hovered && !root.activeFocus
+        delay: 800
+        text: root.tipText
+        x: Math.round((root.width - tip.implicitWidth) / 2)
+        y: tip.fitsAbove ? -tip.clearance - tip.implicitHeight : root.height + tip.clearance
     }
 
     component SpinButton: Button {

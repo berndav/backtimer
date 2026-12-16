@@ -41,9 +41,7 @@ ColumnLayout {
         Layout.bottomMargin: field.spinHeight + 1
         font.pixelSize: 26
         horizontalAlignment: TextInput.AlignHCenter
-        ToolTip.visible: hovered
-        ToolTip.delay: 800
-        ToolTip.text: qsTr("Tab in or triple-click: type digits from the right (183000 = 18:30:00; 18.30. = 18:30:00).\nClick: overwrite from there. Double-click: type into that part.\nUp/Down, the wheel or the arrows step the time.")
+        tipText: qsTr("Tab in or triple-click: type digits from the right (183000 = 18:30:00; 18.30. = 18:30:00).\nClick: overwrite from there. Double-click: type into that part.\nUp/Down, the wheel or the arrows step the time.")
         onCommitted: entered => root.edited(entered)
         onTabbedOut: forward => root.tabbedOut(forward)
     }

@@ -57,7 +57,7 @@ RowLayout {
                         : root.clock.running && !root.clock.paused ? Theme.pauseButton
                         : Theme.startButton
         palette.buttonText: mainButton.shifted || root.clock.paused || !root.clock.running ? "white" : Theme.background
-        ToolTip.visible: hovered
+        ToolTip.visible: Preferences.showTooltips && hovered
         ToolTip.delay: 800
         ToolTip.text: mainButton.shifted
                       ? (root.shiftStops ? qsTr("Stops the show") : qsTr("Stops the show and goes back to the first item"))
