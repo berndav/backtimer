@@ -110,7 +110,7 @@ Rectangle {
             maxDigits: 6
             sideSpinner: true
             sideSpinnerVisible: root.isSelected || activeFocus
-            tipText: qsTr("Tab in or triple-click: type digits from the right (110 = 01:10; 1.30 = 01:30).\nClick: overwrite from there. Double-click: type into that part.\nUp/Down, the wheel or the arrows step the time.")
+            tipText: Tooltips.lengthField
             onFocusGained: root.select()
             onCommitted: entered => root.rundown.setLengthText(root.index, entered)
             onTabbedOut: forward => forward ? root.rowTabbedOut(true) : descriptionField.enter(false)
@@ -140,7 +140,7 @@ Rectangle {
 
                 Hint {
                     show: parent.hovered
-                    text: qsTr("Show the large countdown while this item is on air")
+                    text: Tooltips.bigTimer
                 }
                 onToggled: {
                     root.rundown.setBigTimer(root.index, checked)
