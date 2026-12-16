@@ -68,7 +68,7 @@ The **Backtime** column shows the time of day each item must start for the show 
 Choose where the time comes from with **Source** in Preferences (**Edit > Preferences…**). It isn't on the main screen, so it can't be changed by accident during a show. Your choice is remembered.
 
 - **System clock**: the computer's clock (white).
-- **NTP**: the computer's clock corrected from a network time server (yellow). The status to the left of the TIME OF DAY label shows the correction, for example **+4 ms**, or **syncing…**, **lost**, **no reply** or **no server**. Set the server in Preferences.
+- **NTP**: the computer's clock corrected from a network time server (yellow). The status beside the TIME OF DAY label shows the correction, for example **+4 ms**, or **syncing…**, **lost**, **no reply** or **no server**. Set the server in Preferences.
 - **Timecode**: timecode from an external input (green seven-segment digits, `hh:mm:ss:ff`). The status shows the frame rate (**24**, **25**, **30 DF** or **30 NDF**) when locked.
   - **Red digits** mean the timecode has been lost and Backtimer is freewheeling, or it hasn't locked yet. Before the first lock, the computer clock is shown with **--** for frames.
   - The status shows **TC LOST** or **no TC input**.

@@ -2,8 +2,8 @@ import QtQuick
 import QtQuick.Layouts
 import Backtimer
 
-// Show timing in two rows: show start beside the time of day, show end beside
-// "time to show" / "time to end". Sits in the middle of
+// Show timing in two rows: show start beside show end, then the time of day
+// beside "time to show" / "time to end". Sits in the middle of
 // BigTimerPanel, between the countdown and the pad.
 Rectangle {
     id: root
@@ -34,6 +34,7 @@ Rectangle {
         anchors.centerIn: parent
         spacing: 8
 
+        // Show start and show end on one row, so their ▲▼ arrows line up.
         RowLayout {
             Layout.fillWidth: true
             spacing: 24
@@ -51,23 +52,25 @@ Rectangle {
                 Layout.fillWidth: true
             }
 
-            TimeOfDayBlock {
-                Layout.alignment: Qt.AlignRight | Qt.AlignTop
-                clock: root.clock
-            }
-        }
-
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: 24
-
             TimeField {
                 id: endField
-                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                Layout.alignment: Qt.AlignRight | Qt.AlignTop
                 title: qsTr("SHOW END")
                 value: root.rundown.endTime
                 onEdited: time => root.rundown.setEndTime(time)
                 onTabbedOut: forward => forward ? root.tabbedOut(true) : startField.enter(false)
+            }
+        }
+
+        // The clocks: time of day under show start, time to show / end under show end.
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 24
+
+            TimeOfDayBlock {
+                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                clock: root.clock
+                alignment: Qt.AlignLeft
             }
 
             Item {
@@ -85,7 +88,7 @@ Rectangle {
                 value: root.clock.timeToText.length > 0 ? root.clock.timeToText : " "
                 valueColor: root.clock.timeToMode === ShowClock.TimePastEnd ? Theme.over : Theme.text
                 valueSize: 26 // same as show start/end
-                alignment: Qt.AlignRight // under the time of day
+                alignment: Qt.AlignRight // right column, under show end
             }
         }
     }
