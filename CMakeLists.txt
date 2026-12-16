@@ -164,4 +164,20 @@ if(Qt6Test_FOUND)
     target_link_libraries(tst_tcinputs PRIVATE Qt6::Test)
     set_target_properties(tst_tcinputs PROPERTIES MACOSX_BUNDLE FALSE)
     add_test(NAME tst_tcinputs COMMAND tst_tcinputs)
+
+    # QML tests (tests/qml) need only the QML-only files they use, so they
+    # run on a small Backtimer module copied into the build dir before each run.
+    find_program(QMLTESTRUNNER qmltestrunner HINTS "${QT6_INSTALL_PREFIX}/${QT6_INSTALL_BINS}")
+    if(QMLTESTRUNNER)
+        set(QMLTEST_MODULE "${CMAKE_BINARY_DIR}/qmltest/Backtimer")
+        file(WRITE "${QMLTEST_MODULE}/qmldir"
+            "module Backtimer\nsingleton Theme 1.0 Theme.qml\nDigitEntryField 1.0 DigitEntryField.qml\n")
+        add_test(NAME qmltest_module_copy COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${CMAKE_SOURCE_DIR}/Theme.qml" "${CMAKE_SOURCE_DIR}/DigitEntryField.qml" "${QMLTEST_MODULE}")
+        set_tests_properties(qmltest_module_copy PROPERTIES FIXTURES_SETUP qmltest_module)
+        add_test(NAME tst_digitentryfield COMMAND ${QMLTESTRUNNER}
+            -import "${CMAKE_BINARY_DIR}/qmltest"
+            -input "${CMAKE_SOURCE_DIR}/tests/qml/tst_digitentryfield.qml")
+        set_tests_properties(tst_digitentryfield PROPERTIES FIXTURES_REQUIRED qmltest_module)
+    endif()
 endif()

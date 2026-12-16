@@ -386,18 +386,32 @@ TextField {
         }
     }
 
-    // One click: overwrite from the click; two: that part; three: the whole
-    // field. The TextInput has already put its cursor under the mouse.
+    // One click: overwrite from the clicked digit; two: that part; three: the
+    // whole field. The digit comes from the click point, not cursorPosition:
+    // the focus change has already moved the cursor to the end by now. Clicks
+    // are counted here (TapHandler.tapCount stays at 1 on a TextField).
     TapHandler {
+        id: taps
+        property int count: 0
+        property real lastTime: 0
+        property real lastX: 0
         acceptedButtons: Qt.LeftButton
-        onTapped: {
-            if (tapCount >= 3) {
+        onTapped: function (eventPoint) {
+            const now = Date.now()
+            const x = eventPoint.position.x
+            taps.count = now - taps.lastTime <= Qt.styleHints.mouseDoubleClickInterval
+                         && Math.abs(x - taps.lastX) <= Qt.styleHints.mouseDoubleClickDistance
+                         ? taps.count + 1 : 1
+            taps.lastTime = now
+            taps.lastX = x
+
+            const pos = root.positionAt(x, eventPoint.position.y, TextInput.CursorOnCharacter)
+            if (taps.count >= 3)
                 root.enterAll()
-            } else if (tapCount === 2) {
-                root.enterSection(root.sectionAt(root.cursorPosition))
-            } else {
-                root.enterOverwrite(root.cursorPosition)
-            }
+            else if (taps.count === 2)
+                root.enterSection(root.sectionAt(pos))
+            else
+                root.enterOverwrite(pos)
         }
     }
 
