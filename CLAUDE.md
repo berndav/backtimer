@@ -81,7 +81,7 @@ Menus and keyboard shortcuts are in `AppMenuBar.qml`. File dialogs and the unsav
 Everywhere:
 
 - Overflowing fields are normalised on commit, in C++ (`TimeUtil::parseFields`): `00:70` commits as `01:10`, `17:70:00` as 18:10:00.
-- Enter or focus-out commits, Esc cancels. Uncommitted text is drawn in `Theme.editing` (blue).
+- Enter or focus-out commits, Esc cancels; Enter and Esc both leave the field (focus off, highlight cleared). Uncommitted text is drawn in `Theme.editing` (blue).
 - Up/Down and the mouse wheel step the part being edited (part mode: that part; overwrite: the part under the cursor; otherwise `defaultSection`: lengths ss, start/end mm), carrying into the next part, and leave that part selected. The wheel works only while the field has focus, so scrolling the rundown can never change a value. Lengths clamp at 0 and 23:59:59; start/end (`wrapDay`) wrap round midnight.
 - Arrows: lengths have ▲▼ on the right (`sideSpinner`, width `Theme.lengthInset`, which the header and on-air bar also use as right padding so the columns line up), shown only while the row is selected; they step ss. Start/end have ▲ above and ▼ below each part (`sectionSpinners`, drawn outside the field; `TimeField` leaves `spinHeight` of margin). Arrows use `Qt.NoFocus`, give the field focus before stepping, and repeat while held.
 - All key presses are handled in `Keys.onPressed` so the TextInput never edits text itself. Clicks are read by a `TapHandler` (`tapCount` 1/2/3) after the TextInput has placed its cursor.

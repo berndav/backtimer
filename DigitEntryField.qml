@@ -30,7 +30,7 @@ import Backtimer
 // defaultSection, carrying into the next part. Tab / Shift+Tab leave the
 // field. Overflowing parts are normalised on commit by the model (00:70 ->
 // 01:10). Changes are uncommitted (blue) until Enter or focus out; Esc
-// cancels.
+// cancels. Enter and Esc both leave the field.
 //
 // Arrows: sideSpinner puts ▲▼ on the right that step the seconds (rundown
 // lengths); sectionSpinners puts ▲ above and ▼ below each part (show
@@ -412,7 +412,9 @@ TextField {
             break
         case Qt.Key_Return:
         case Qt.Key_Enter:
+            // Commit and leave the field, clearing the highlight (like Esc).
             root.commit()
+            root.focus = false
             break
         case Qt.Key_Escape:
             root.cancel()

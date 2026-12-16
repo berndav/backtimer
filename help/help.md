@@ -95,7 +95,7 @@ The total of all item lengths is shown under the list.
 
 ## Entering times
 
-Item lengths and the show start and end use the same kind of time field. Changes show in blue until you commit them. **Enter**, **Tab** or clicking away commits the change, and **Esc** cancels it.
+Item lengths and the show start and end use the same kind of time field. Changes show in blue until you commit them. **Enter**, **Tab** or clicking away commits the change, and **Esc** cancels it. Enter and Esc both leave the field.
 
 How you get into a time field decides how typing works.
 
