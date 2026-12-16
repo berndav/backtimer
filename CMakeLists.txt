@@ -54,6 +54,8 @@ qt_add_qml_module(appBacktimer
         src/showclock.cpp
         src/keystate.h
         src/keystate.cpp
+        src/sessionlog.h
+        src/sessionlog.cpp
         src/ntpclient.h
         src/ntpclient.cpp
         src/timecode.h
@@ -85,6 +87,8 @@ qt_add_resources(appBacktimer "help"
     PREFIX "/"
     FILES help/help.md
 )
+
+target_compile_definitions(appBacktimer PRIVATE BACKTIMER_VERSION="${PROJECT_VERSION}")
 
 target_link_libraries(appBacktimer PRIVATE
     Qt6::Quick
@@ -166,6 +170,15 @@ if(Qt6Test_FOUND)
     target_link_libraries(tst_tcinputs PRIVATE Qt6::Test)
     set_target_properties(tst_tcinputs PROPERTIES MACOSX_BUNDLE FALSE)
     add_test(NAME tst_tcinputs COMMAND tst_tcinputs)
+
+    qt_add_executable(tst_sessionlog
+        tests/tst_sessionlog.cpp
+        src/sessionlog.cpp
+    )
+    target_include_directories(tst_sessionlog PRIVATE src)
+    target_link_libraries(tst_sessionlog PRIVATE Qt6::Test Qt6::Qml)
+    set_target_properties(tst_sessionlog PROPERTIES MACOSX_BUNDLE FALSE)
+    add_test(NAME tst_sessionlog COMMAND tst_sessionlog)
 
     # QML tests (tests/qml) need only the QML-only files they use, so they
     # run on a small Backtimer module copied into the build dir before each run.

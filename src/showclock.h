@@ -127,6 +127,10 @@ private:
     void setCurrentRow(int row);
     void setRunning(bool running);
     void setPaused(bool paused);
+    void halt();
+    static QString sourceName(TimeSource source);
+    QString itemLabel(int row) const;
+    QString nowLabel() const;
     void emitCurrent();
     const ShowItem *itemAt(int row) const;
     QDateTime projectedEnd() const;

@@ -54,6 +54,8 @@ ApplicationWindow {
     }
 
     onClosing: function (close) {
+        if (!window.closeConfirmed)
+            SessionLog.action(qsTr("Quit requested"))
         if (showRundown.modified && !window.closeConfirmed) {
             close.accepted = false
             fileActions.requestQuit()

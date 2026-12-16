@@ -1,4 +1,5 @@
 #include "ntpclient.h"
+#include "sessionlog.h"
 
 #include <QLoggingCategory>
 #include <QSettings>
@@ -82,6 +83,8 @@ void NtpClient::setServer(const QString &server)
     const QString s = server.trimmed();
     if (s == m_server)
         return;
+    qCInfo(lcAction).noquote() << "NTP server:" << (m_server.isEmpty() ? QStringLiteral("none") : m_server)
+                               << "->" << (s.isEmpty() ? QStringLiteral("none") : s);
     m_server = s;
     QSettings().setValue(SettingsKey, m_server);
     emit serverChanged();

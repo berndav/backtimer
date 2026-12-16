@@ -28,6 +28,7 @@ RowLayout {
         if (root.shiftStops) {
             root.clock.stop()
         } else {
+            SessionLog.action(qsTr("Reset: stop and select item 1"))
             root.clock.stop()
             root.view.selectRow(0)
         }

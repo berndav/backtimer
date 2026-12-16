@@ -1,4 +1,5 @@
 #include "timecodereader.h"
+#include "sessionlog.h"
 
 #include <QLoggingCategory>
 #include <QSettings>
@@ -70,19 +71,22 @@ void TimecodeReader::resetTracker()
 
 // ----------------------------------------------------------------- input
 
+QString TimecodeReader::inputTypeName(int type)
+{
+    switch (type) {
+    case TimecodeInputs::AudioLtc: return tr("LTC on audio input");
+    case TimecodeInputs::MidiMtc: return tr("MIDI timecode (MTC)");
+    case TimecodeInputs::DeckLink: return tr("Blackmagic DeckLink");
+    case TimecodeInputs::Aja: return tr("AJA");
+    }
+    return QString();
+}
+
 QVariantList TimecodeReader::inputTypes() const
 {
     QVariantList list;
-    for (int type : TimecodeInputs::available()) {
-        QString text;
-        switch (type) {
-        case TimecodeInputs::AudioLtc: text = tr("LTC on audio input"); break;
-        case TimecodeInputs::MidiMtc: text = tr("MIDI timecode (MTC)"); break;
-        case TimecodeInputs::DeckLink: text = tr("Blackmagic DeckLink"); break;
-        case TimecodeInputs::Aja: text = tr("AJA"); break;
-        }
-        list.append(QVariantMap{{QStringLiteral("value"), type}, {QStringLiteral("text"), text}});
-    }
+    for (int type : TimecodeInputs::available())
+        list.append(QVariantMap{{QStringLiteral("value"), type}, {QStringLiteral("text"), inputTypeName(type)}});
     return list;
 }
 
@@ -90,6 +94,7 @@ void TimecodeReader::setInputType(int type)
 {
     if (type == m_inputType || !TimecodeInputs::available().contains(type))
         return;
+    qCInfo(lcAction).noquote() << "Timecode input:" << inputTypeName(m_inputType) << "->" << inputTypeName(type);
     m_inputType = type;
     m_device.clear(); // device ids belong to one kind of input
     m_channel = 0;
@@ -104,6 +109,7 @@ void TimecodeReader::setDevice(const QString &device)
 {
     if (device == m_device)
         return;
+    qCInfo(lcAction).noquote() << "Timecode device:" << (device.isEmpty() ? QStringLiteral("(first)") : device);
     m_device = device;
     saveInput();
     emit inputChanged();
@@ -116,6 +122,7 @@ void TimecodeReader::setChannel(int channel)
     channel = qMax(0, channel);
     if (channel == m_channel)
         return;
+    qCInfo(lcAction).noquote() << "Timecode channel:" << m_channel + 1 << "->" << channel + 1;
     m_channel = channel;
     saveInput();
     emit inputChanged();

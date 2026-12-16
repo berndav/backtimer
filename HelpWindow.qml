@@ -37,6 +37,7 @@ ApplicationWindow {
     }
 
     function showHelp() {
+        SessionLog.action(qsTr("Help opened"))
         root.show()
         root.raise()
         root.requestActivate()

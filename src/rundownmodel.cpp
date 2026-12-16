@@ -1,4 +1,5 @@
 #include "rundownmodel.h"
+#include "sessionlog.h"
 #include "timeutil.h"
 
 #include <QDebug>
@@ -12,6 +13,11 @@
 namespace {
 const QTime kDefaultStart(18, 0, 0);
 const QTime kDefaultEnd(18, 30, 0);
+
+QString quoted(const QString &s)
+{
+    return QLatin1Char('"') + s + QLatin1Char('"');
+}
 
 QString pathFromUrl(const QUrl &url)
 {
@@ -81,6 +87,7 @@ bool RundownModel::setData(const QModelIndex &index, const QVariant &value, int 
         const QString v = value.toString().trimmed();
         if (v == it.number)
             return true;
+        qCInfo(lcAction).noquote() << "Item" << index.row() + 1 << "number:" << quoted(it.number) << "->" << quoted(v);
         it.number = v;
         changedRoles = { NumberRole };
         break;
@@ -90,6 +97,8 @@ bool RundownModel::setData(const QModelIndex &index, const QVariant &value, int 
         const QString v = value.toString();
         if (v == it.description)
             return true;
+        qCInfo(lcAction).noquote() << "Item" << index.row() + 1 << "description:" << quoted(it.description)
+                                   << "->" << quoted(v);
         it.description = v;
         changedRoles = { DescriptionRole, Qt::DisplayRole };
         break;
@@ -102,6 +111,8 @@ bool RundownModel::setData(const QModelIndex &index, const QVariant &value, int 
             return false;
         if (secs == it.seconds)
             return true;
+        qCInfo(lcAction).noquote() << "Item" << index.row() + 1 << quoted(it.description) << "length:"
+                                   << TimeUtil::formatLength(it.seconds) << "->" << TimeUtil::formatLength(secs);
         it.seconds = secs;
         changedRoles = { SecondsRole, LengthTextRole };
         timing = true;
@@ -111,6 +122,8 @@ bool RundownModel::setData(const QModelIndex &index, const QVariant &value, int 
         const bool v = value.toBool();
         if (v == it.bigTimer)
             return true;
+        qCInfo(lcAction).noquote() << "Item" << index.row() + 1 << quoted(it.description) << "big timer:"
+                                   << (v ? "on" : "off");
         it.bigTimer = v;
         changedRoles = { BigTimerRole };
         break;
@@ -210,6 +223,7 @@ bool RundownModel::setStartTime(const QString &text)
     if (!t.isValid())
         return false;
     if (t != m_start) {
+        qCInfo(lcAction).noquote() << "Show start:" << TimeUtil::formatClock(m_start) << "->" << TimeUtil::formatClock(t);
         m_start = t;
         timingsChanged();
         setModified(true);
@@ -223,6 +237,7 @@ bool RundownModel::setEndTime(const QString &text)
     if (!t.isValid())
         return false;
     if (t != m_end) {
+        qCInfo(lcAction).noquote() << "Show end:" << TimeUtil::formatClock(m_end) << "->" << TimeUtil::formatClock(t);
         m_end = t;
         timingsChanged();
         setModified(true);
@@ -238,6 +253,7 @@ int RundownModel::appendItem()
     beginInsertRows(QModelIndex(), row, row);
     m_items.append(makeItem(QString::number(row + 1)));
     endInsertRows();
+    qCInfo(lcAction).noquote() << "Add item" << row + 1;
     emit countChanged();
     timingsChanged();
     setModified(true);
@@ -250,6 +266,7 @@ int RundownModel::insertItem(int row)
     beginInsertRows(QModelIndex(), row, row);
     m_items.insert(row, makeItem(QString()));
     endInsertRows();
+    qCInfo(lcAction).noquote() << "Insert item" << row + 1;
     emit countChanged();
     timingsChanged();
     setModified(true);
@@ -260,6 +277,10 @@ bool RundownModel::removeItem(int row)
 {
     if (row < 0 || row >= count())
         return false;
+    const ShowItem &gone = m_items.at(row);
+    qCInfo(lcAction).noquote() << QStringLiteral("Delete item %1 (#%2 %3, %4)")
+                                      .arg(row + 1)
+                                      .arg(gone.number, quoted(gone.description), TimeUtil::formatLength(gone.seconds));
     beginRemoveRows(QModelIndex(), row, row);
     m_items.removeAt(row);
     endRemoveRows();
@@ -276,6 +297,7 @@ bool RundownModel::moveItem(int from, int to)
     // Qt's destination index is "insert before", so moving down needs +1.
     if (!beginMoveRows(QModelIndex(), from, from, QModelIndex(), to > from ? to + 1 : to))
         return false;
+    qCInfo(lcAction).noquote() << "Move item" << from + 1 << quoted(m_items.at(from).description) << "to" << to + 1;
     m_items.move(from, to);
     endMoveRows();
     timingsChanged();
@@ -287,6 +309,7 @@ void RundownModel::renumber()
 {
     if (m_items.isEmpty())
         return;
+    qCInfo(lcAction) << "Renumber items";
     for (int i = 0; i < m_items.size(); ++i)
         m_items[i].number = QString::number(i + 1);
     emit dataChanged(index(0), index(count() - 1), { NumberRole });
@@ -322,6 +345,7 @@ QString RundownModel::fileName() const
 
 void RundownModel::newShow()
 {
+    qCInfo(lcAction) << "New rundown";
     beginResetModel();
     m_items = { makeItem(QStringLiteral("1")) };
     m_start = kDefaultStart;
@@ -398,6 +422,8 @@ bool RundownModel::loadFile(const QString &path)
     emit timingChanged();
     setFilePath(path);
     setModified(false);
+    qCInfo(lcAction).noquote() << "Open" << QDir::toNativeSeparators(path) << "-" << m_items.size() << "items,"
+                               << startTimeText() << "to" << endTimeText();
     return true;
 }
 
@@ -452,6 +478,7 @@ bool RundownModel::writeFile(const QString &path)
         return false;
     }
     setModified(false);
+    qCInfo(lcAction).noquote() << "Save" << QDir::toNativeSeparators(path);
     return true;
 }
 
@@ -473,7 +500,7 @@ void RundownModel::setFilePath(const QString &path)
 
 void RundownModel::setError(const QString &message)
 {
-    qWarning().noquote() << message;
+    qCWarning(lcApp).noquote() << message;
     m_lastError = message;
     emit lastErrorChanged();
 }

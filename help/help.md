@@ -154,6 +154,15 @@ Rundowns are saved as XML files.
 - A `*` in the window title means there are unsaved changes. You'll be asked before they are lost.
 - Opening a file or starting a new one stops the show clock.
 
+## Session log
+
+Backtimer keeps a log of each session, from start-up to quit: every transport key, every edit (with the old and new value), files opened and saved, preference changes, and clock events such as NTP sync or timecode lock and loss. Each line has the computer's date and time to the millisecond; transport lines also give the show's time of day and its source.
+
+- One file per session, named after the time it started, for example `Backtimer 2026-12-16 18.02.13.log`.
+- By default the files are in `~/Library/Logs/Backtimer`, which Console.app lists under **Log Reports**. Choose another folder in **Preferences > Files**.
+- Old logs are kept; delete them yourself when you no longer need them.
+- The same messages also go to the macOS system log. In Console.app, search for `subsystem:com.backtimer.Backtimer`.
+
 ## Preferences
 
 Open it from **Edit > Preferences…** (⌘, on Mac). It opens in its own window, which you can move aside and leave open during a show. Choose a section from the list on the left. Changes take effect at once. Esc closes the window.
@@ -192,3 +201,4 @@ A coloured row keeps its colour when it is selected (blue border) or on air. The
 
 - **Default folder**: where Open and Save As start. **Choose…** picks a folder; **Default** goes back to Documents.
 - **Open in last used folder**: when ticked (the default), Open and Save As start in the folder you last used, and in the default folder until you have opened or saved a file. When unticked, they always start in the default folder.
+- **Session log**: the folder for session logs. **Choose…** picks one, **Default** goes back to `~/Library/Logs/Backtimer`, and **Show** opens the folder in Finder. A new folder takes effect at once. The line underneath shows this session's file.

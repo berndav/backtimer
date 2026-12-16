@@ -33,7 +33,10 @@ ApplicationWindow {
     minimumWidth: 480
     minimumHeight: 320
 
+    onClosing: SessionLog.action(qsTr("Preferences closed"))
+
     function showPreferences() {
+        SessionLog.action(qsTr("Preferences opened"))
         serverField.text = root.clock.ntp.server
         root.clock.timecode.refreshDevices()
         root.show()
@@ -426,6 +429,13 @@ ApplicationWindow {
                     }
                 }
 
+                FolderDialog {
+                    id: logFolderDialog
+                    title: qsTr("Session Log Folder")
+                    currentFolder: "file://" + SessionLog.effectiveFolder
+                    onAccepted: SessionLog.folder = root.displayPath(logFolderDialog.selectedFolder)
+                }
+
                 CheckBox {
                     text: qsTr("Open in last used folder")
                     checked: Preferences.openInLastFolder
@@ -439,6 +449,51 @@ ApplicationWindow {
                     text: Preferences.openInLastFolder
                           ? qsTr("Open and Save As start in the folder last used, or the default folder until a file has been opened or saved.")
                           : qsTr("Open and Save As always start in the default folder.")
+                }
+
+                SectionLabel {
+                    Layout.topMargin: 6
+                    text: qsTr("SESSION LOG")
+                }
+
+                RowLayout {
+                    spacing: 12
+
+                    Label {
+                        text: qsTr("Log folder")
+                    }
+
+                    TextField {
+                        Layout.preferredWidth: 320
+                        readOnly: true
+                        text: SessionLog.effectiveFolder
+                    }
+
+                    Button {
+                        text: qsTr("Choose…")
+                        onClicked: logFolderDialog.open()
+                    }
+
+                    Button {
+                        text: qsTr("Default")
+                        enabled: SessionLog.folder.length > 0
+                        onClicked: SessionLog.folder = ""
+                    }
+
+                    Button {
+                        text: qsTr("Show")
+                        onClicked: Qt.openUrlExternally("file://" + SessionLog.effectiveFolder)
+                    }
+                }
+
+                Label {
+                    Layout.maximumWidth: 560
+                    wrapMode: Text.Wrap
+                    color: SessionLog.lastError.length > 0 ? Theme.over : Theme.textDim
+                    text: SessionLog.lastError.length > 0
+                          ? SessionLog.lastError
+                          : qsTr("A new log file is written for each session, recording everything you do from start-up to quit, plus clock and timecode events. A new folder takes effect at once. Old logs are kept.\nThis session: %1")
+                            .arg(SessionLog.filePath.length > 0 ? SessionLog.filePath : qsTr("not logging to a file"))
                 }
 
                 Item {

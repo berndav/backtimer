@@ -1,4 +1,5 @@
 #include "showclock.h"
+#include "sessionlog.h"
 #include "timeutil.h"
 
 #include <QSettings>
@@ -35,6 +36,36 @@ ShowClock::ShowClock(QObject *parent)
     m_ticker.setTimerType(Qt::PreciseTimer);
     connect(&m_ticker, &QTimer::timeout, this, &ShowClock::onTick);
     scheduleTick();
+    qCInfo(lcApp).noquote() << "Time source:" << sourceName(m_source);
+}
+
+QString ShowClock::sourceName(TimeSource source)
+{
+    switch (source) {
+    case Ntp:
+        return QStringLiteral("NTP");
+    case Timecode:
+        return QStringLiteral("timecode");
+    default:
+        return QStringLiteral("system clock");
+    }
+}
+
+// For the log: 'item 3 (#3 "Lead story", 03:45)'.
+QString ShowClock::itemLabel(int row) const
+{
+    const ShowItem *it = itemAt(row);
+    if (!it)
+        return QStringLiteral("no item");
+    return QStringLiteral("item %1 (#%2 \"%3\", %4)")
+        .arg(row + 1)
+        .arg(it->number, it->description, TimeUtil::formatLength(it->seconds));
+}
+
+// For the log: the show's time of day now, and its source.
+QString ShowClock::nowLabel() const
+{
+    return QStringLiteral("%1 %2").arg(TimeUtil::formatClock(sourceNow().time()), sourceName(m_source));
 }
 
 // The one place the time of day is read. NTP adds its offset (0 until the
@@ -68,6 +99,7 @@ void ShowClock::setTimeSource(TimeSource source)
 {
     if (m_source == source)
         return;
+    qCInfo(lcAction).noquote() << "Time source:" << sourceName(m_source) << "->" << sourceName(source);
     m_source = source;
     QSettings().setValue(QStringLiteral("clock/source"), int(source));
     m_ntp->setEnabled(source == Ntp);
@@ -82,7 +114,7 @@ void ShowClock::setRundown(RundownModel *rundown)
         return;
     if (m_rundown)
         disconnect(m_rundown, nullptr, this, nullptr);
-    stop();
+    halt();
     m_rundown = rundown;
 
     if (m_rundown) {
@@ -97,17 +129,25 @@ void ShowClock::setRundown(RundownModel *rundown)
                         // The on-air item was deleted: carry on with whatever is now in its place.
                         const int row = m_removedRow;
                         m_removedRow = -1;
-                        if (m_running && row < m_rundown->count())
+                        if (m_running && row < m_rundown->count()) {
                             setCurrentRow(row);
-                        else
-                            stop();
+                            qCInfo(lcApp).noquote() << "On-air item deleted; now on air:" << itemLabel(row);
+                        } else {
+                            if (m_running)
+                                qCInfo(lcApp) << "On-air item deleted; show stopped";
+                            halt();
+                        }
                     }
                     emitCurrent();
                 });
         connect(m_rundown, &QAbstractItemModel::rowsInserted, this, &ShowClock::emitCurrent);
         connect(m_rundown, &QAbstractItemModel::rowsMoved, this, &ShowClock::emitCurrent);
         connect(m_rundown, &QAbstractItemModel::dataChanged, this, &ShowClock::currentItemChanged);
-        connect(m_rundown, &QAbstractItemModel::modelAboutToBeReset, this, &ShowClock::stop);
+        connect(m_rundown, &QAbstractItemModel::modelAboutToBeReset, this, [this] {
+            if (m_running)
+                qCInfo(lcApp) << "Rundown replaced; show stopped";
+            halt();
+        });
         // Lengths or start/end edited: show the effect now, not at the next second.
         connect(m_rundown, &RundownModel::timingChanged, this, [this] { tick(true); });
     }
@@ -124,10 +164,20 @@ void ShowClock::start(int fromRow)
     setCurrentRow(qBound(0, fromRow, m_rundown->count() - 1));
     setPaused(false);
     setRunning(true);
+    qCInfo(lcAction).noquote() << "Start:" << itemLabel(currentIndex()) << "on air at" << nowLabel();
     tick(true);
 }
 
+// The operator stops the show.
 void ShowClock::stop()
+{
+    if (m_running)
+        qCInfo(lcAction).noquote() << "Stop at" << nowLabel() << "during" << itemLabel(currentIndex());
+    halt();
+}
+
+// Stops without logging an action (the caller logs why, if it matters).
+void ShowClock::halt()
 {
     m_current = QPersistentModelIndex();
     setPaused(false);
@@ -155,6 +205,8 @@ void ShowClock::pause()
         return;
     m_pausedElapsed = int(qMax<qint64>(0, m_itemStart.secsTo(m_now)));
     setPaused(true);
+    qCInfo(lcAction).noquote() << "Pause at" << nowLabel() << "with" << remainingText() << "left on"
+                               << itemLabel(currentIndex());
     tick(true);
 }
 
@@ -165,6 +217,8 @@ void ShowClock::resume()
         return;
     m_itemStart = roundToSecond(sourceNow()).addSecs(-m_pausedElapsed);
     setPaused(false);
+    qCInfo(lcAction).noquote() << "Resume at" << nowLabel() << "with" << remainingText() << "left on"
+                               << itemLabel(currentIndex());
     tick(true);
 }
 
@@ -173,10 +227,14 @@ void ShowClock::next()
     if (!m_running || !m_rundown)
         return;
     const int row = currentIndex() + 1;
-    if (row < m_rundown->count())
+    if (row < m_rundown->count()) {
         setCurrentRow(row);
-    else
-        stop(); // past the last item: show is over
+        qCInfo(lcAction).noquote() << "Next:" << itemLabel(row) << "on air at" << nowLabel()
+                                       + (m_paused ? QStringLiteral(" (paused)") : QString());
+    } else {
+        qCInfo(lcAction).noquote() << "Next on the last item: show ended at" << nowLabel();
+        halt(); // past the last item: show is over
+    }
     tick(true);
 }
 
@@ -185,6 +243,8 @@ void ShowClock::backup()
     if (!m_running || !m_rundown)
         return;
     setCurrentRow(qMax(0, currentIndex() - 1));
+    qCInfo(lcAction).noquote() << "Backup:" << itemLabel(currentIndex()) << "on air at" << nowLabel()
+                                   + (m_paused ? QStringLiteral(" (paused)") : QString());
     tick(true);
 }
 
