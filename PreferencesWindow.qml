@@ -18,7 +18,12 @@ ApplicationWindow {
     // Which Preferences colour property the colour dialog is editing.
     property string editingKey
 
-    readonly property var sections: [qsTr("Time Source"), qsTr("Appearance"), qsTr("Files")]
+    readonly property var sections: [qsTr("Time Source"), qsTr("Appearance"), qsTr("Item Colours"), qsTr("Files")]
+
+    // Item colour rule being edited by the colour dialog (-1: none) and which
+    // of its colours ("background" or "text").
+    property int editingRule: -1
+    property string editingRuleColour
 
     title: qsTr("Preferences")
     color: Theme.background
@@ -37,9 +42,24 @@ ApplicationWindow {
     }
 
     function chooseColor(key) {
+        root.editingRule = -1
         root.editingKey = key
         colorDialog.selectedColor = Preferences[key]
         colorDialog.open()
+    }
+
+    function chooseRuleColor(index, which) {
+        root.editingRule = index
+        root.editingRuleColour = which
+        colorDialog.selectedColor = Preferences.itemColourList[index][which]
+        colorDialog.open()
+    }
+
+    // Changes one field of item colour rule `index`.
+    function setRule(index, field, value) {
+        const list = Preferences.itemColourList.slice()
+        list[index] = Object.assign({}, list[index], { [field]: value })
+        Preferences.setItemColourRules(list)
     }
 
     // A local path for display ("file:///Users/x/Shows" → "/Users/x/Shows").
@@ -55,8 +75,14 @@ ApplicationWindow {
 
     ColorDialog {
         id: colorDialog
-        title: qsTr("Time of Day Colour")
-        onAccepted: Preferences[root.editingKey] = colorDialog.selectedColor
+        title: root.editingRule < 0 ? qsTr("Time of Day Colour")
+               : root.editingRuleColour === "text" ? qsTr("Item Text Colour") : qsTr("Item Background Colour")
+        onAccepted: {
+            if (root.editingRule >= 0)
+                root.setRule(root.editingRule, root.editingRuleColour, colorDialog.selectedColor.toString())
+            else
+                Preferences[root.editingKey] = colorDialog.selectedColor
+        }
     }
 
     FolderDialog {
@@ -219,6 +245,118 @@ ApplicationWindow {
                                     Preferences[modelData.fontKey] = modelData.fontDefault
                             }
                         }
+                    }
+                }
+
+                Item {
+                    Layout.fillHeight: true
+                }
+            }
+
+            // Item Colours: rundown rows coloured by how their description starts.
+            ColumnLayout {
+                spacing: 14
+
+                SectionLabel {
+                    text: qsTr("ITEM COLOURS")
+                }
+
+                Label {
+                    Layout.maximumWidth: 560
+                    wrapMode: Text.Wrap
+                    color: Theme.textDim
+                    text: qsTr("Rundown items whose description starts with one of these (upper or lower case) get its background and text colours. If several match, the first one in the list wins.")
+                }
+
+                // One row per rule; fixed widths keep the columns lined up.
+                ColumnLayout {
+                    spacing: 8
+
+                    RowLayout {
+                        spacing: 12
+
+                        Label {
+                            Layout.preferredWidth: 180
+                            text: qsTr("Starts with")
+                            color: Theme.textDim
+                        }
+                        Label {
+                            text: qsTr("Looks like")
+                            color: Theme.textDim
+                        }
+                    }
+
+                    Repeater {
+                        model: Preferences.itemColourList
+
+                        delegate: RowLayout {
+                            id: ruleRow
+                            required property var modelData
+                            required property int index
+                            spacing: 12
+
+                            TextField {
+                                id: prefixField
+                                Layout.preferredWidth: 180
+                                text: ruleRow.modelData.prefix
+                                placeholderText: qsTr("e.g. EVS-SOT")
+                                onEditingFinished: {
+                                    if (prefixField.text !== ruleRow.modelData.prefix)
+                                        root.setRule(ruleRow.index, "prefix", prefixField.text)
+                                }
+                            }
+
+                            Rectangle {
+                                Layout.preferredWidth: 240
+                                Layout.preferredHeight: prefixField.implicitHeight
+                                color: ruleRow.modelData.background
+                                radius: 3
+
+                                Label {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    x: 8
+                                    width: parent.width - 16
+                                    elide: Text.ElideRight
+                                    text: (ruleRow.modelData.prefix || "") + qsTr(" sample item")
+                                    color: ruleRow.modelData.text
+                                }
+                            }
+
+                            Button {
+                                text: qsTr("Background…")
+                                onClicked: root.chooseRuleColor(ruleRow.index, "background")
+                            }
+
+                            Button {
+                                text: qsTr("Text…")
+                                onClicked: root.chooseRuleColor(ruleRow.index, "text")
+                            }
+
+                            Button {
+                                text: qsTr("Remove")
+                                onClicked: {
+                                    const list = Preferences.itemColourList.slice()
+                                    list.splice(ruleRow.index, 1)
+                                    Preferences.setItemColourRules(list)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                RowLayout {
+                    spacing: 12
+
+                    Button {
+                        text: qsTr("Add")
+                        onClicked: Preferences.setItemColourRules(Preferences.itemColourList.concat(
+                                       [{ prefix: "", background: Theme.itemColourDefaults[0].background,
+                                          text: Theme.itemColourDefaults[0].text }]))
+                    }
+
+                    Button {
+                        text: qsTr("Defaults")
+                        onClicked: Preferences.setItemColourRules(Theme.itemColourDefaults)
                     }
                 }
 

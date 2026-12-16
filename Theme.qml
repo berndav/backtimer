@@ -20,6 +20,14 @@ QtObject {
     readonly property color stopButton: "#c62828"
     readonly property color pauseButton: "#f2b134"  // amber, dark text
     readonly property color resetButton: "#455a64"
+    readonly property color fieldBase: "#15171a"     // palette Base (main.cpp): text field background
+
+    // Default item colour rules (Preferences > Item Colours): rows whose
+    // description starts with the prefix get this background and text.
+    readonly property var itemColourDefaults: [
+        { prefix: "EVS-SOT", background: "#90ee90", text: "#121417" },    // light green
+        { prefix: "COMMERCIAL", background: "#e0ffff", text: "#121417" }  // light cyan
+    ]
 
     // Default time-of-day colour and font for each time source. The user's
     // choices are in Preferences; these are what "Default" restores.

@@ -171,6 +171,17 @@ Open it from **Edit > Preferences…** (⌘, on Mac). It opens in its own window
 
 - **Time of day**: the colour and font for each time source, and the colour used when timecode is lost. **Default** puts one back.
 
+### Item Colours
+
+Colour rundown items by how their description starts. An item whose description starts with **EVS-SOT** is light green, and one starting with **COMMERCIAL** is light cyan, with dark text. Upper or lower case doesn't matter.
+
+- **Starts with**: the text to look for at the start of the description.
+- **Background…** and **Text…** choose the row's colours. The sample shows how a row will look.
+- **Add** adds a rule, **Remove** deletes one, and **Defaults** puts back the two standard rules.
+- If more than one rule matches, the first in the list is used.
+
+A coloured row keeps its colour when it is selected (blue border) or on air (red border and bar). Items already done fade.
+
 ### Files
 
 - **Default folder**: where Open and Save As start. **Choose…** picks a folder; **Default** goes back to Documents.

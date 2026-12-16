@@ -42,6 +42,7 @@ TextField {
     property int minDigits: 4           // 4 = mm:ss, 6 = hh:mm:ss
     property int maxDigits: 6
     property bool dimmed: false
+    property color textColor: dimmed ? Theme.textDim : Theme.text
 
     property bool wrapDay: false        // true for clock times: step around midnight
     property int defaultSection: 0      // for Up/Down and the wheel when no part is chosen: 0 = ss, 1 = mm, 2 = hh
@@ -355,7 +356,7 @@ TextField {
     }
 
     text: editing ? editText : sourceText
-    color: editing ? Theme.editing : dimmed ? Theme.textDim : Theme.text
+    color: editing ? Theme.editing : textColor
     selectionColor: Theme.editing
     selectedTextColor: Theme.background
     leftPadding: Theme.cellPadding

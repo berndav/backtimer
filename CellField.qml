@@ -9,6 +9,7 @@ TextField {
 
     property string sourceText
     property bool dimmed: false
+    property color textColor: dimmed ? Theme.textDim : Theme.text
 
     signal committed(string entered)
     signal focusGained()
@@ -18,7 +19,7 @@ TextField {
     }
 
     text: sourceText
-    color: dimmed ? Theme.textDim : Theme.text
+    color: textColor
     leftPadding: Theme.cellPadding
     rightPadding: Theme.cellPadding
     selectByMouse: true

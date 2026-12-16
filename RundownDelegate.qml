@@ -20,6 +20,21 @@ Rectangle {
     readonly property bool isDone: onAirIndex >= 0 && index < onAirIndex
     readonly property bool isSelected: ListView.isCurrentItem
 
+    // Item colour rule from Preferences (by description prefix), or null.
+    readonly property var colourRule: Preferences.itemColourFor(root.description)
+    readonly property bool coloured: root.colourRule !== null
+    // Done rows fade toward the panel colour.
+    readonly property color ruleBackground: root.coloured
+                                            ? (root.isDone ? Qt.tint(root.colourRule.background, Qt.alpha(Theme.panel, 0.55))
+                                                           : root.colourRule.background)
+                                            : "transparent"
+    readonly property color textColor: root.coloured
+                                       ? (root.isDone ? Qt.tint(root.colourRule.text, Qt.alpha(root.ruleBackground, 0.45))
+                                                      : root.colourRule.text)
+                                       : root.isDone ? Theme.textDim : Theme.text
+    // Text field boxes: a shade darker than a coloured row, so the cells still show.
+    readonly property color fieldColor: root.coloured ? Qt.darker(root.ruleBackground, 1.08) : Theme.fieldBase
+
     signal lengthTabbedOut(bool forward)
 
     function focusLength(forward) {
@@ -31,9 +46,14 @@ Rectangle {
     }
 
     implicitHeight: Theme.rowHeight
-    color: isOnAir ? Theme.onAirSoft
+    // A coloured row keeps its colour when selected or on air; those show
+    // as a border instead (blue when selected, red on air, plus the red bar).
+    color: coloured ? ruleBackground
+         : isOnAir ? Theme.onAirSoft
          : isSelected ? Theme.selected
          : (index % 2 ? Theme.panelAlt : Theme.panel)
+    border.width: coloured && (isOnAir || isSelected) ? 3 : 0
+    border.color: isOnAir ? Theme.onAir : Theme.editing
 
     TapHandler {
         onTapped: root.select()
@@ -55,7 +75,8 @@ Rectangle {
         CellField {
             Layout.preferredWidth: Theme.colNumber
             sourceText: root.number
-            dimmed: root.isDone
+            textColor: root.textColor
+            palette.base: root.fieldColor
             onFocusGained: root.select()
             onCommitted: entered => root.rundown.setNumber(root.index, entered)
         }
@@ -63,7 +84,8 @@ Rectangle {
         CellField {
             Layout.fillWidth: true
             sourceText: root.description
-            dimmed: root.isDone
+            textColor: root.textColor
+            palette.base: root.fieldColor
             placeholderText: qsTr("Description")
             onFocusGained: root.select()
             onCommitted: entered => root.rundown.setDescription(root.index, entered)
@@ -73,7 +95,8 @@ Rectangle {
             id: lengthField
             Layout.preferredWidth: Theme.colLength
             sourceText: root.lengthText
-            dimmed: root.isDone
+            textColor: root.textColor
+            palette.base: root.fieldColor
             minDigits: 4
             maxDigits: 6
             sideSpinner: true
@@ -91,7 +114,7 @@ Rectangle {
             rightPadding: Theme.cellPadding
             horizontalAlignment: Text.AlignRight
             text: root.backtime
-            color: root.isDone ? Theme.textDim : Theme.text
+            color: root.textColor
             font.family: Theme.monoFont
         }
 
@@ -103,6 +126,10 @@ Rectangle {
                 anchors.centerIn: parent
                 checked: root.bigTimer
                 focusPolicy: Qt.NoFocus
+                // Box and tick in the row's colours on coloured rows.
+                palette.base: root.fieldColor
+                palette.text: root.textColor
+                palette.windowText: root.textColor
                 ToolTip.visible: hovered
                 ToolTip.delay: 800
                 ToolTip.text: qsTr("Show the large countdown while this item is on air")
