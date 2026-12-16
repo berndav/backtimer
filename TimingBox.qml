@@ -43,6 +43,7 @@ Rectangle {
                 id: startField
                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                 title: qsTr("SHOW START")
+                digitsAlignment: TextInput.AlignLeft
                 value: root.rundown.startTime
                 onEdited: time => root.rundown.setStartTime(time)
                 onTabbedOut: forward => forward ? endField.enter(true) : root.tabbedOut(false)
@@ -57,6 +58,7 @@ Rectangle {
                 Layout.alignment: Qt.AlignRight | Qt.AlignTop
                 title: qsTr("SHOW END")
                 titleAlignment: Qt.AlignRight // right column
+                digitsAlignment: TextInput.AlignRight
                 value: root.rundown.endTime
                 onEdited: time => root.rundown.setEndTime(time)
                 onTabbedOut: forward => forward ? root.tabbedOut(true) : startField.enter(false)

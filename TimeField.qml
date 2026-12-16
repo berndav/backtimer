@@ -11,6 +11,8 @@ ColumnLayout {
     property string value
     // Side of the field the caption sits on (Qt.AlignLeft or Qt.AlignRight).
     property int titleAlignment: Qt.AlignLeft
+    // Side of the box the digits sit on (TextInput.AlignLeft / AlignRight / AlignHCenter).
+    property int digitsAlignment: TextInput.AlignHCenter
 
     signal edited(string time)
     signal tabbedOut(bool forward)
@@ -51,7 +53,7 @@ ColumnLayout {
         Layout.topMargin: field.spinHeight + 1
         Layout.bottomMargin: field.spinHeight + 1
         font.pixelSize: 26
-        horizontalAlignment: TextInput.AlignHCenter
+        horizontalAlignment: root.digitsAlignment
         tipText: Tooltips.startEndField
         onCommitted: entered => root.edited(entered)
         onTabbedOut: forward => root.tabbedOut(forward)
