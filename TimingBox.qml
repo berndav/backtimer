@@ -56,6 +56,7 @@ Rectangle {
                 id: endField
                 Layout.alignment: Qt.AlignRight | Qt.AlignTop
                 title: qsTr("SHOW END")
+                titleAlignment: Qt.AlignRight // right column
                 value: root.rundown.endTime
                 onEdited: time => root.rundown.setEndTime(time)
                 onTabbedOut: forward => forward ? root.tabbedOut(true) : startField.enter(false)

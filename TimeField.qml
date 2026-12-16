@@ -9,6 +9,8 @@ ColumnLayout {
 
     property string title
     property string value
+    // Side of the field the caption sits on (Qt.AlignLeft or Qt.AlignRight).
+    property int titleAlignment: Qt.AlignLeft
 
     signal edited(string time)
     signal tabbedOut(bool forward)
@@ -20,6 +22,7 @@ ColumnLayout {
     spacing: 2
 
     Label {
+        Layout.alignment: root.titleAlignment
         text: root.title
         color: Theme.textDim
         font.pixelSize: 11
