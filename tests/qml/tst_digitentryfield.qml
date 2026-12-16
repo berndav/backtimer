@@ -71,6 +71,7 @@ Item {
             verify(tip)
             tryVerify(() => tip.opened, 3000)
             verify(tip.y + tip.height <= 0 || tip.y >= f.height, "tooltip overlaps the field")
+            compare(tip.contentItem.color, Theme.text)        // light text, not the system's tooltip colour
             mouseClick(f, xOf(f, 3), f.height / 2)          // editing: tooltip goes away
             tryVerify(() => !tip.visible, 2000)
             Preferences.showTooltips = false

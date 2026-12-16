@@ -42,6 +42,7 @@ qt_add_qml_module(appBacktimer
         ColorRow.qml
         TimecodeInputSettings.qml
         HelpWindow.qml
+        Hint.qml
     SOURCES
         src/helptext.h
         src/helptext.cpp
@@ -171,10 +172,10 @@ if(Qt6Test_FOUND)
     if(QMLTESTRUNNER)
         set(QMLTEST_MODULE "${CMAKE_BINARY_DIR}/qmltest/Backtimer")
         file(WRITE "${QMLTEST_MODULE}/qmldir"
-            "module Backtimer\nsingleton Theme 1.0 Theme.qml\nsingleton Preferences 1.0 Preferences.qml\nDigitEntryField 1.0 DigitEntryField.qml\n")
+            "module Backtimer\nsingleton Theme 1.0 Theme.qml\nsingleton Preferences 1.0 Preferences.qml\nDigitEntryField 1.0 DigitEntryField.qml\nHint 1.0 Hint.qml\n")
         # Preferences.qml is a stand-in from tests/qml (the real one needs the C++ types).
         add_test(NAME qmltest_module_copy COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            "${CMAKE_SOURCE_DIR}/Theme.qml" "${CMAKE_SOURCE_DIR}/DigitEntryField.qml"
+            "${CMAKE_SOURCE_DIR}/Theme.qml" "${CMAKE_SOURCE_DIR}/DigitEntryField.qml" "${CMAKE_SOURCE_DIR}/Hint.qml"
             "${CMAKE_SOURCE_DIR}/tests/qml/Preferences.qml" "${QMLTEST_MODULE}")
         set_tests_properties(qmltest_module_copy PROPERTIES FIXTURES_SETUP qmltest_module)
         add_test(NAME tst_digitentryfield COMMAND ${QMLTESTRUNNER}

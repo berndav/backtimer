@@ -57,13 +57,15 @@ RowLayout {
                         : root.clock.running && !root.clock.paused ? Theme.pauseButton
                         : Theme.startButton
         palette.buttonText: mainButton.shifted || root.clock.paused || !root.clock.running ? "white" : Theme.background
-        ToolTip.visible: Preferences.showTooltips && hovered
-        ToolTip.delay: 800
-        ToolTip.text: mainButton.shifted
+        Hint {
+            show: mainButton.hovered
+            text: mainButton.shifted
                       ? (root.shiftStops ? qsTr("Stops the show") : qsTr("Stops the show and goes back to the first item"))
                       : !root.clock.running ? qsTr("Starts the show from the selected item\nShift: Reset")
                       : root.clock.paused ? qsTr("Carries on with the paused item\nShift: Reset")
                       : qsTr("Holds the on-air item's time (the pad keeps following the clock)\nShift: Stop")
+        }
+
         onClicked: {
             if (KeyState.shiftNow())
                 root.shiftAction()

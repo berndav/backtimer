@@ -512,16 +512,14 @@ TextField {
         }
     }
 
-    ToolTip {
+    Hint {
         id: tip
         readonly property int clearance: (root.sectionSpinners ? root.spinHeight + 1 : 0) + 4
         // Room above the field in the window (re-read whenever it's shown).
         readonly property bool fitsAbove: tip.visible
                                           && root.mapToItem(null, 0, 0).y - tip.clearance - tip.implicitHeight >= 4
-        visible: Preferences.showTooltips && root.tipText.length > 0 && root.hovered && !root.activeFocus
-        delay: 800
+        show: root.hovered && !root.activeFocus
         text: root.tipText
-        x: Math.round((root.width - tip.implicitWidth) / 2)
         y: tip.fitsAbove ? -tip.clearance - tip.implicitHeight : root.height + tip.clearance
     }
 

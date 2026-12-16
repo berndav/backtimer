@@ -137,9 +137,11 @@ Rectangle {
                 palette.base: root.fieldColor
                 palette.text: root.textColor
                 palette.windowText: root.textColor
-                ToolTip.visible: Preferences.showTooltips && hovered
-                ToolTip.delay: 800
-                ToolTip.text: qsTr("Show the large countdown while this item is on air")
+
+                Hint {
+                    show: parent.hovered
+                    text: qsTr("Show the large countdown while this item is on air")
+                }
                 onToggled: {
                     root.rundown.setBigTimer(root.index, checked)
                     checked = Qt.binding(() => root.bigTimer)
