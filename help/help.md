@@ -180,7 +180,7 @@ Colour rundown items by how their description starts. An item whose description 
 - **Add** adds a rule, **Remove** deletes one, and **Defaults** puts back the two standard rules.
 - If more than one rule matches, the first in the list is used.
 
-A coloured row keeps its colour when it is selected (blue border) or on air (red border and bar). Items already done fade.
+A coloured row keeps its colour when it is selected (blue border) or on air. The item on air always has a red border and a red bar on its left. Items already done fade.
 
 ### Files
 

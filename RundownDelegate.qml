@@ -46,13 +46,13 @@ Rectangle {
     }
 
     implicitHeight: Theme.rowHeight
-    // A coloured row keeps its colour when selected or on air; those show
-    // as a border instead (blue when selected, red on air, plus the red bar).
+    // The on-air row always has a red border (plus the red bar). A coloured
+    // row keeps its colour when selected, shown by a blue border instead.
     color: coloured ? ruleBackground
          : isOnAir ? Theme.onAirSoft
          : isSelected ? Theme.selected
          : (index % 2 ? Theme.panelAlt : Theme.panel)
-    border.width: coloured && (isOnAir || isSelected) ? 3 : 0
+    border.width: isOnAir || (coloured && isSelected) ? 3 : 0
     border.color: isOnAir ? Theme.onAir : Theme.editing
 
     TapHandler {
