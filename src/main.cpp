@@ -5,6 +5,8 @@
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
 
+#include "sessionlog.h"
+
 static QPalette darkPalette()
 {
     const QColor window(0x1c, 0x1f, 0x23);
@@ -36,6 +38,10 @@ int main(int argc, char *argv[])
     QGuiApplication app(argc, argv);
     QGuiApplication::setApplicationName(QStringLiteral("Backtimer"));
     QGuiApplication::setOrganizationName(QStringLiteral("Backtimer"));
+    QGuiApplication::setApplicationVersion(QStringLiteral(BACKTIMER_VERSION));
+
+    // Session log first, so it records everything from here to quit.
+    SessionLog::instance()->begin();
 
     // Seven-segment font for timecode ("DSEG7 Classic").
     if (QFontDatabase::addApplicationFont(QStringLiteral(":/fonts/DSEG7Classic-Bold.ttf")) < 0)

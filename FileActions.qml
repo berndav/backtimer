@@ -36,6 +36,7 @@ Item {
     function guard(action) {
         if (root.rundown.modified) {
             root.pendingAction = action
+            SessionLog.event(qsTr("Unsaved changes in %1: asking before %2").arg(root.rundown.fileName).arg(action))
             unsavedDialog.open()
         } else {
             perform(action)
@@ -84,6 +85,7 @@ Item {
     }
 
     function showError() {
+        // The error itself is already in the log (RundownModel::setError).
         errorDialog.text = root.rundown.lastError
         errorDialog.open()
     }
@@ -94,6 +96,7 @@ Item {
         fileMode: FileDialog.OpenFile
         nameFilters: [qsTr("Rundown XML (*.xml)"), qsTr("All files (*)")]
         currentFolder: root.startFolder
+        onRejected: SessionLog.action(qsTr("Open: cancelled"))
         onAccepted: {
             if (root.rundown.load(selectedFile))
                 root.rememberFolder(selectedFile)
@@ -118,7 +121,10 @@ Item {
                 root.showError()
             }
         }
-        onRejected: root.pendingAction = ""
+        onRejected: {
+            SessionLog.action(qsTr("Save As: cancelled"))
+            root.pendingAction = ""
+        }
     }
 
     MessageDialog {
@@ -130,12 +136,15 @@ Item {
         onButtonClicked: function (button, role) {
             switch (button) {
             case MessageDialog.Save:
+                SessionLog.action(qsTr("Unsaved changes: Save"))
                 root.save()
                 break
             case MessageDialog.Discard:
+                SessionLog.action(qsTr("Unsaved changes: Discard"))
                 root.perform(root.pendingAction)
                 break
             default:
+                SessionLog.action(qsTr("Unsaved changes: Cancel"))
                 root.pendingAction = ""
             }
         }

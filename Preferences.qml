@@ -50,6 +50,29 @@ Settings {
         return null
     }
 
+    // ---- Session log: every change the user makes here is recorded.
+    // Not while the saved values load at start-up (they also fire the
+    // change handlers); `loaded` turns on just after.
+    property bool loaded: false
+    Component.onCompleted: Qt.callLater(() => root.loaded = true)
+
+    function logChange(what, value) {
+        if (root.loaded)
+            SessionLog.action(qsTr("Preference: %1 -> %2").arg(what).arg(value))
+    }
+
+    onTodSystemColorChanged: logChange("time of day colour (system clock)", todSystemColor)
+    onTodNtpColorChanged: logChange("time of day colour (NTP)", todNtpColor)
+    onTodTimecodeColorChanged: logChange("time of day colour (timecode)", todTimecodeColor)
+    onTodTimecodeLostColorChanged: logChange("time of day colour (timecode lost)", todTimecodeLostColor)
+    onTodSystemFontChanged: logChange("time of day font (system clock)", todSystemFont)
+    onTodNtpFontChanged: logChange("time of day font (NTP)", todNtpFont)
+    onTodTimecodeFontChanged: logChange("time of day font (timecode)", todTimecodeFont)
+    onShowTooltipsChanged: logChange("show tooltips", showTooltips ? "on" : "off")
+    onItemColourRulesChanged: logChange("item colours", itemColourRules)
+    onDefaultFolderChanged: logChange("default folder", defaultFolder.toString().length > 0 ? defaultFolder : "Documents")
+    onOpenInLastFolderChanged: logChange("open in last used folder", openInLastFolder ? "on" : "off")
+
     // Files: where Open / Save As start. Empty = Documents.
     property url defaultFolder
     property bool openInLastFolder: true

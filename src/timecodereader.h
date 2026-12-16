@@ -75,6 +75,7 @@ public:
     QString inputError() const;
 
     Q_INVOKABLE void refreshDevices();
+    static QString inputTypeName(int type);
 
     // For an input that has no timestamp of its own: the frame starts now.
     Q_INVOKABLE void feedFrame(int hours, int minutes, int seconds, int frames, bool dropFlag);
