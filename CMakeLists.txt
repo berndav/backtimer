@@ -109,6 +109,12 @@ target_link_libraries(appBacktimer PRIVATE
 
 # MIDI timecode input (CoreMIDI, macOS only for now)
 if(APPLE)
+    # App and .rundown document icons (icons/*.svg masters; icons/make_icns.sh
+    # regenerates the .icns files).
+    set(BACKTIMER_ICONS "${CMAKE_CURRENT_SOURCE_DIR}/icons/Backtimer.icns"
+                        "${CMAKE_CURRENT_SOURCE_DIR}/icons/Rundown.icns")
+    target_sources(appBacktimer PRIVATE ${BACKTIMER_ICONS})
+    set_source_files_properties(${BACKTIMER_ICONS} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
     # Drop unreferenced code (mostly from the statically linked AJA library).
     target_link_options(appBacktimer PRIVATE "-Wl,-dead_strip")
     target_sources(appBacktimer PRIVATE src/midimtcinput.h src/midimtcinput.cpp)
@@ -149,6 +155,7 @@ set_target_properties(appBacktimer PROPERTIES
     MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/cmake/Info.plist.in"
     MACOSX_BUNDLE_GUI_IDENTIFIER com.backtimer.Backtimer
     MACOSX_BUNDLE_BUNDLE_NAME Backtimer
+    MACOSX_BUNDLE_ICON_FILE Backtimer.icns
     MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION}
     MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
 )

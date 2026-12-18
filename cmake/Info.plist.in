@@ -6,6 +6,8 @@
     <string>English</string>
     <key>CFBundleExecutable</key>
     <string>${MACOSX_BUNDLE_EXECUTABLE_NAME}</string>
+    <key>CFBundleIconFile</key>
+    <string>${MACOSX_BUNDLE_ICON_FILE}</string>
     <key>CFBundleIdentifier</key>
     <string>${MACOSX_BUNDLE_GUI_IDENTIFIER}</string>
     <key>CFBundleInfoDictionaryVersion</key>
@@ -32,6 +34,8 @@
             <string>com.backtimer.rundown</string>
             <key>UTTypeDescription</key>
             <string>Backtimer Rundown</string>
+            <key>UTTypeIconFile</key>
+            <string>Rundown.icns</string>
             <key>UTTypeConformsTo</key>
             <array>
                 <string>public.xml</string>
@@ -51,6 +55,8 @@
         <dict>
             <key>CFBundleTypeName</key>
             <string>Backtimer Rundown</string>
+            <key>CFBundleTypeIconFile</key>
+            <string>Rundown.icns</string>
             <key>CFBundleTypeRole</key>
             <string>Editor</string>
             <key>LSHandlerRank</key>
