@@ -29,6 +29,9 @@ class RundownModel : public QAbstractListModel
     Q_PROPERTY(bool hasFile READ hasFile NOTIFY fileChanged)
     Q_PROPERTY(bool modified READ isModified NOTIFY modifiedChanged)
     Q_PROPERTY(QString lastError READ lastError NOTIFY lastErrorChanged)
+    // Set by a load that worked but needs a word to the user (e.g. a file from
+    // a newer Backtimer); empty otherwise.
+    Q_PROPERTY(QString loadWarning READ loadWarning NOTIFY lastErrorChanged)
 
 public:
     enum Role {
@@ -67,6 +70,11 @@ public:
     bool hasFile() const { return !m_filePath.isEmpty(); }
     bool isModified() const { return m_modified; }
     QString lastError() const { return m_lastError; }
+    QString loadWarning() const { return m_loadWarning; }
+
+    // The rundown file format this build writes (<show version="...">).
+    // Files without a version are the original format, read as version 1.
+    static constexpr int FormatVersion = 1;
 
     // Editing
     Q_INVOKABLE int appendItem();
@@ -109,5 +117,6 @@ private:
     QTime m_end;
     QString m_filePath;
     QString m_lastError;
+    QString m_loadWarning;
     bool m_modified = false;
 };

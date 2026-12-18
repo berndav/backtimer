@@ -141,7 +141,9 @@ Tab goes from field to field: Show start → Show end → then along each rundow
 
 ## Files
 
-Rundowns are saved as XML files.
+Rundowns are saved as **.rundown** files. Double-click one in Finder to open it in Backtimer. Rundowns saved as **.xml** by earlier versions still open with **File > Open**; **Save As** turns them into .rundown files.
+
+Backtimer keeps its files in **Documents/Backtimer**, which it creates the first time it starts, with **Example.rundown** to try. Open and Save As start there unless you choose another default folder.
 
 | Command | Shortcut |
 |---|---|
@@ -199,6 +201,6 @@ A coloured row keeps its colour when it is selected (blue border) or on air. The
 
 ### Files
 
-- **Default folder**: where Open and Save As start. **Choose…** picks a folder; **Default** goes back to Documents.
+- **Default folder**: where Open and Save As start. **Choose…** picks a folder; **Default** goes back to Documents/Backtimer.
 - **Open in last used folder**: when ticked (the default), Open and Save As start in the folder you last used, and in the default folder until you have opened or saved a file. When unticked, they always start in the default folder.
 - **Session log**: the folder for session logs. **Choose…** picks one, **Default** goes back to `~/Library/Logs/Backtimer`, and **Show** opens the folder in Finder. A new folder takes effect at once. The line underneath shows this session's file.

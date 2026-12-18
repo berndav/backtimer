@@ -96,7 +96,7 @@ ApplicationWindow {
         title: qsTr("Default Folder")
         currentFolder: Preferences.defaultFolder.toString().length > 0
                        ? Preferences.defaultFolder
-                       : StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
+                       : Preferences.appFolder
         onAccepted: Preferences.defaultFolder = folderDialog.selectedFolder
     }
 
@@ -411,7 +411,7 @@ ApplicationWindow {
                         readOnly: true
                         text: Preferences.defaultFolder.toString().length > 0
                               ? root.displayPath(Preferences.defaultFolder)
-                              : qsTr("Documents")
+                              : root.displayPath(Preferences.appFolder)
                     }
 
                     Button {

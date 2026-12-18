@@ -57,6 +57,9 @@ qt_add_qml_module(appBacktimer
         src/keystate.cpp
         src/sessionlog.h
         src/sessionlog.cpp
+        src/appfolder.h
+        src/openrequests.h
+        src/openrequests.cpp
         src/ntpclient.h
         src/ntpclient.cpp
         src/timecode.h
@@ -81,6 +84,12 @@ target_include_directories(appBacktimer PRIVATE src)
 qt_add_resources(appBacktimer "fonts"
     PREFIX "/"
     FILES fonts/DSEG7Classic-Bold.ttf
+)
+
+# Example rundown, copied into ~/Documents/Backtimer the first time (src/appfolder.h)
+qt_add_resources(appBacktimer "examples"
+    PREFIX "/"
+    FILES examples/Example.rundown
 )
 
 # User help shown by Help > Backtimer Help
@@ -197,6 +206,22 @@ if(Qt6Test_FOUND)
     target_link_libraries(tst_sessionlog PRIVATE Qt6::Test Qt6::Qml)
     set_target_properties(tst_sessionlog PROPERTIES MACOSX_BUNDLE FALSE)
     add_test(NAME tst_sessionlog COMMAND tst_sessionlog)
+
+    qt_add_executable(tst_appfolder tests/tst_appfolder.cpp)
+    target_include_directories(tst_appfolder PRIVATE src)
+    target_link_libraries(tst_appfolder PRIVATE Qt6::Test)
+    set_target_properties(tst_appfolder PROPERTIES MACOSX_BUNDLE FALSE)
+    add_test(NAME tst_appfolder COMMAND tst_appfolder)
+
+    qt_add_executable(tst_rundownfile
+        tests/tst_rundownfile.cpp
+        src/rundownmodel.cpp
+        src/sessionlog.cpp
+    )
+    target_include_directories(tst_rundownfile PRIVATE src)
+    target_link_libraries(tst_rundownfile PRIVATE Qt6::Test Qt6::Qml)
+    set_target_properties(tst_rundownfile PROPERTIES MACOSX_BUNDLE FALSE)
+    add_test(NAME tst_rundownfile COMMAND tst_rundownfile)
 
     # QML tests (tests/qml) need only the QML-only files they use, so they
     # run on a small Backtimer module copied into the build dir before each run.

@@ -9,11 +9,17 @@ Item {
 
     required property Rundown rundown
     property string pendingAction: ""
+    property string pendingPath: ""     // for "openPath"
 
     signal quitConfirmed()
 
     function newShow() { guard("new") }
     function openShow() { guard("open") }
+    // A file from Finder (double-click, Dock, Open With): asks about unsaved changes first.
+    function openRequested(path) {
+        root.pendingPath = path
+        guard("openPath")
+    }
     function requestQuit() { guard("quit") }
     function saveAs() { saveAsDialog.open() }
 
@@ -31,6 +37,16 @@ Item {
     function openPath(path) {
         if (!root.rundown.loadFile(path))
             showError()
+        else
+            showWarning()
+    }
+
+    // A file that loaded but needs a word (e.g. saved by a newer Backtimer).
+    function showWarning() {
+        if (root.rundown.loadWarning.length > 0) {
+            errorDialog.text = root.rundown.loadWarning
+            errorDialog.open()
+        }
     }
 
     function guard(action) {
@@ -52,6 +68,9 @@ Item {
         case "open":
             openDialog.open()
             break
+        case "openPath":
+            root.openPath(root.pendingPath)
+            break
         case "quit":
             root.quitConfirmed()
             break
@@ -66,7 +85,7 @@ Item {
     // Folder of the last file opened or saved through a dialog, saved across
     // runs. Both dialogs start there if Preferences.openInLastFolder is on;
     // otherwise (or before the first use) in Preferences.defaultFolder, or
-    // Documents if that isn't set.
+    // ~/Documents/Backtimer if that isn't set.
     Settings {
         id: fileSettings
         category: "files"
@@ -77,7 +96,7 @@ Item {
                                        ? fileSettings.lastFolder
                                        : Preferences.defaultFolder.toString().length > 0
                                          ? Preferences.defaultFolder
-                                         : StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
+                                         : Preferences.appFolder
 
     function rememberFolder(fileUrl) {
         const s = fileUrl.toString()
@@ -94,12 +113,15 @@ Item {
         id: openDialog
         title: qsTr("Open Rundown")
         fileMode: FileDialog.OpenFile
-        nameFilters: [qsTr("Rundown XML (*.xml)"), qsTr("All files (*)")]
+        // .xml: rundowns saved before the .rundown extension (same contents).
+        nameFilters: [qsTr("Backtimer rundowns (*.rundown *.xml)"), qsTr("All files (*)")]
         currentFolder: root.startFolder
         onRejected: SessionLog.action(qsTr("Open: cancelled"))
         onAccepted: {
-            if (root.rundown.load(selectedFile))
+            if (root.rundown.load(selectedFile)) {
                 root.rememberFolder(selectedFile)
+                root.showWarning()
+            }
             else
                 root.showError()
         }
@@ -109,8 +131,8 @@ Item {
         id: saveAsDialog
         title: qsTr("Save Rundown As")
         fileMode: FileDialog.SaveFile
-        defaultSuffix: "xml"
-        nameFilters: [qsTr("Rundown XML (*.xml)"), qsTr("All files (*)")]
+        defaultSuffix: "rundown"
+        nameFilters: [qsTr("Backtimer rundown (*.rundown)")]
         currentFolder: root.startFolder
         onAccepted: {
             if (root.rundown.saveAs(selectedFile)) {
