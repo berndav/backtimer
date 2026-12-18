@@ -78,7 +78,7 @@ Menus and keyboard shortcuts are in `AppMenuBar.qml`. File dialogs and the unsav
 
 **Overwrite** (`mode "overwrite"`): single click. Editing starts at the clicked digit; each digit replaces the digit under the cursor (shown as a one-character selection) and moves right, skipping colons, and stops after the last ss digit. Backspace moves left and zeroes that digit; Delete zeroes the digit under the cursor. Left/Right move; `.` jumps to the next part.
 
-**Part** (`mode "section"`): double-click on hh, mm or ss. Only that part changes: each digit enters at its right and pushes its first digit out (`30`, type `4` → `04`, `5` → `45`). Backspace shifts it right, Delete sets `00`. Left/Right or `.` move to the neighbouring part.
+**Part** (`mode "section"`): double-click on hh, mm or ss. Only that part changes: the first digit replaces the highlighted part (it starts from `00`: `18`, type `9` → `09`; `sectionFresh`), then each digit enters at its right and pushes its first digit out (type `5` → `95`). Entering a part again (double-click, Left/Right, `.`, an arrow) makes the next digit replace it again. Backspace shifts it right, Delete sets `00`. Left/Right or `.` move to the neighbouring part.
 
 Everywhere:
 

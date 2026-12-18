@@ -117,7 +117,7 @@ A single click puts you on the digit you clicked, which is highlighted. Each dig
 
 ### Double-click: type into one part
 
-Double-click the hours, minutes or seconds to change only that part. Typed digits fill it from the right: with **30** selected, typing **4** gives **04**, then **5** gives **45**.
+Double-click the hours, minutes or seconds to change only that part. The first digit you type replaces it, and the next fill it from the right: with **18** selected, typing **9** gives **09**, then **5** gives **95**.
 
 - **Backspace** shifts the part right (**45** → **04**). **Delete** sets it to **00**.
 - **Left**, **Right** or **.** move to the next part.
