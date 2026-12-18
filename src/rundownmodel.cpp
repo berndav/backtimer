@@ -369,12 +369,15 @@ bool RundownModel::loadFile(const QString &path)
     QList<ShowItem> items;
     QTime start = kDefaultStart;
     QTime end = kDefaultEnd;
+    int version = 1;
 
     if (xml.readNextStartElement()) {
         if (xml.name() != QLatin1String("show")) {
             xml.raiseError(tr("Not a rundown file (expected a <show> root element)."));
         } else {
             const QXmlStreamAttributes showAttrs = xml.attributes();
+            version = showAttrs.hasAttribute(QLatin1String("version"))
+                      ? showAttrs.value(QLatin1String("version")).toInt() : 1;
             const QTime s = TimeUtil::parseClock(showAttrs.value(QLatin1String("start")).toString());
             const QTime e = TimeUtil::parseClock(showAttrs.value(QLatin1String("end")).toString());
             if (s.isValid())
@@ -417,6 +420,14 @@ bool RundownModel::loadFile(const QString &path)
     emit timingChanged();
     setFilePath(path);
     setModified(false);
+    m_loadWarning = version > FormatVersion
+        ? tr("%1 was saved by a newer version of Backtimer (file format %2; this version reads %3). "
+             "Anything this version doesn't know about will be lost if you save it.")
+              .arg(QFileInfo(path).fileName()).arg(version).arg(FormatVersion)
+        : QString();
+    if (!m_loadWarning.isEmpty())
+        qCWarning(lcApp).noquote() << m_loadWarning;
+    emit lastErrorChanged();
     qCInfo(lcAction).noquote() << "Open" << QDir::toNativeSeparators(path) << "-" << m_items.size() << "items,"
                                << startTimeText() << "to" << endTimeText();
     return true;
@@ -435,7 +446,7 @@ bool RundownModel::saveAs(const QUrl &url)
 {
     QString path = pathFromUrl(url);
     if (QFileInfo(path).suffix().isEmpty())
-        path += QStringLiteral(".xml");
+        path += QStringLiteral(".rundown");
     if (!writeFile(path))
         return false;
     setFilePath(path);
@@ -454,6 +465,7 @@ bool RundownModel::writeFile(const QString &path)
     xml.setAutoFormatting(true);
     xml.writeStartDocument();
     xml.writeStartElement(QStringLiteral("show"));
+    xml.writeAttribute(QStringLiteral("version"), QString::number(FormatVersion));
     xml.writeAttribute(QStringLiteral("start"), startTimeText());
     xml.writeAttribute(QStringLiteral("end"), endTimeText());
     for (const ShowItem &it : std::as_const(m_items)) {

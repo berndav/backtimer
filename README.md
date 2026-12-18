@@ -10,7 +10,7 @@ Requires Qt 6.5 or newer (modules: Qt Quick, Qt Quick Controls, Qt Quick Dialogs
 cmake -S . -B build -DCMAKE_PREFIX_PATH=/path/to/Qt/6.x/<compiler>
 cmake --build build
 ./build/Backtimer                      # or Backtimer.exe / Backtimer.app
-./build/Backtimer examples/evening_news.xml   # open a file at launch
+./build/Backtimer examples/Example.rundown   # open a file at launch
 ```
 
 Or open `CMakeLists.txt` in Qt Creator and press Run.
@@ -55,13 +55,13 @@ Edit menu / buttons: Add (Ctrl+Enter), Insert Above (Ctrl+Shift+Enter), Delete, 
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
-<show start="18:00:00" end="18:30:00">
+<show version="1" start="18:00:00" end="18:30:00">
     <item number="1" length="00:30" bigTimer="true">Opening titles</item>
     <item number="2" length="01:30" bigTimer="false">Headlines</item>
 </show>
 ```
 
-Files are written atomically (via `QSaveFile`), so a crash mid-save won't corrupt the existing file. See `examples/evening_news.xml`.
+Files are written atomically (via `QSaveFile`), so a crash mid-save won't corrupt the existing file. Rundowns use the `.rundown` extension (XML inside; older `.xml` rundowns still open). See `examples/Example.rundown`.
 
 ## Source layout
 

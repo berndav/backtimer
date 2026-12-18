@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<show start="15:45:00" end="16:15:00">
+<show version="1" start="15:45:00" end="16:15:00">
     <item number="1" length="00:30" bigTimer="true">EVS-SOT Opening titles</item>
     <item number="2" length="01:30" bigTimer="false">On Camera Headlines</item>
     <item number="3" length="03:45" bigTimer="true">EVS-SOT Lead story – package</item>

@@ -115,6 +115,14 @@ ApplicationWindow {
         }
     }
 
+    // A rundown double-clicked in Finder (or dropped on the Dock icon).
+    Connections {
+        target: OpenRequests
+        function onRequested(path) {
+            fileActions.openRequested(path)
+        }
+    }
+
     // Optional: open a rundown passed on the command line
     Component.onCompleted: {
         const args = Qt.application.arguments

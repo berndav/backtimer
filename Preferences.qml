@@ -70,10 +70,13 @@ Settings {
     onTodTimecodeFontChanged: logChange("time of day font (timecode)", todTimecodeFont)
     onShowTooltipsChanged: logChange("show tooltips", showTooltips ? "on" : "off")
     onItemColourRulesChanged: logChange("item colours", itemColourRules)
-    onDefaultFolderChanged: logChange("default folder", defaultFolder.toString().length > 0 ? defaultFolder : "Documents")
+    onDefaultFolderChanged: logChange("default folder", defaultFolder.toString().length > 0 ? defaultFolder : "Documents/Backtimer")
     onOpenInLastFolderChanged: logChange("open in last used folder", openInLastFolder ? "on" : "off")
 
-    // Files: where Open / Save As start. Empty = Documents.
+    // ~/Documents/Backtimer (created by main() at start-up; src/appfolder.h).
+    readonly property url appFolder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation) + "/Backtimer"
+
+    // Files: where Open / Save As start. Empty = appFolder.
     property url defaultFolder
     property bool openInLastFolder: true
 

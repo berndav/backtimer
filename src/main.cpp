@@ -5,6 +5,8 @@
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
 
+#include "appfolder.h"
+#include "openrequests.h"
 #include "sessionlog.h"
 
 static QPalette darkPalette()
@@ -50,6 +52,19 @@ int main(int argc, char *argv[])
     // Session log first, so it records everything from here to quit.
     SessionLog::instance()->begin();
 
+    // ~/Documents/Backtimer: the default folder for rundowns (with the example
+    // rundown the first time).
+    switch (AppFolder::ensure(AppFolder::path(), QStringLiteral(":/examples/Example.rundown"))) {
+    case AppFolder::Created:
+        qCInfo(lcApp).noquote() << "Created" << AppFolder::path() << "with Example.rundown";
+        break;
+    case AppFolder::Failed:
+        qCWarning(lcApp).noquote() << "Could not create" << AppFolder::path();
+        break;
+    case AppFolder::Existed:
+        break;
+    }
+
     // Seven-segment font for timecode ("DSEG7 Classic").
     if (QFontDatabase::addApplicationFont(QStringLiteral(":/fonts/DSEG7Classic-Bold.ttf")) < 0)
         qWarning("Could not load the seven-segment timecode font");
@@ -57,6 +72,7 @@ int main(int argc, char *argv[])
     QQuickStyle::setStyle(QStringLiteral("Fusion"));
     QGuiApplication::setPalette(darkPalette());
 
+    OpenRequests::instance(); // listen for Finder's "open this file" from the start
     QQmlApplicationEngine engine;
     QObject::connect(
         &engine, &QQmlApplicationEngine::objectCreationFailed, &app,

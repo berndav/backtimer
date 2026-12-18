@@ -12,7 +12,7 @@ A Qt 6 C++/QML desktop app for backtiming a live TV show: an editable rundown of
 - `cmake/Info.plist.in` is the macOS bundle plist; it carries `NSMicrophoneUsageDescription`, without which LTC audio input can't get microphone permission.
 - `cmake -S . -B build && cmake --build build`, or open `CMakeLists.txt` in Qt Creator. The CMake target is `appBacktimer`; the output is named `Backtimer`.
 - On this Mac `cmake` is not on the PATH: build from Qt Creator (build dir `build-Backtimer-GCC-Debug/`) or use `~/Qt/Tools/CMake/CMake.app/Contents/bin/cmake`.
-- Run with `./build/Backtimer [file.xml]` on Linux/Windows, or `./build/Backtimer.app/Contents/MacOS/Backtimer [file.xml]` on macOS (it builds as an app bundle). A sample is in `examples/evening_news.xml` (27:10 of items in a 30:00 slot, so the planned pad is +2:50).
+- Run with `./build/Backtimer [file.rundown]` on Linux/Windows, or `./build/Backtimer.app/Contents/MacOS/Backtimer [file.rundown]` on macOS (it builds as an app bundle). A sample is in `examples/Example.rundown` (27:10 of items in a 30:00 slot, so the planned pad is +2:50).
 - **Distributable app (macOS)**: configure a Release build *inside the project folder* (e.g. `build-Release/`; not under `/tmp`, which is a symlink to `/private/tmp` and breaks moc's relative include paths), then `cmake --build build-Release --target deploy`. `cmake/deploy_macos.py` runs macdeployqt on a copy in `build-Release/deploy/`, then keeps only the QML modules qmlimportscanner finds in the app's QML (plus Fusion, minus the other Controls styles), the plugins it uses (cocoa, darwin media, permissions) and the frameworks those link to, strips and ad-hoc signs it. macdeployqt alone copies every Qt module (~255 MB). **If you add a QML import, a Controls style or a plugin type, check the deployed app still runs** (and update `KEEP_PLUGINS` / `UNUSED_STYLES` there).
 - **Every new `.qml` file must be added to `QML_FILES` in `CMakeLists.txt`**, and new C++ files to `SOURCES`. A QML singleton (`pragma Singleton`) must also be listed in the `set_source_files_properties(... QT_QML_SINGLETON_TYPE TRUE)` line, or it is `undefined` at run time. Re-run CMake afterwards.
 - Unit tests (Qt Test, `tests/`): `tst_timecode` (timecode maths, tracker), `tst_tcinputs` (LTC decoder, MTC parser) and `tst_sessionlog` (log filtering, line format, file name). QML tests in `tests/qml/` run through `qmltestrunner` on a small copy of the QML-only files they need (`tst_digitentryfield`: single/double/triple click, typing, Enter, tooltip placement; `tests/qml/Preferences.qml` stands in for the real singleton); add a file to the copy step in `CMakeLists.txt` if a test needs it. Build, then `ctest --test-dir <dir>`. Add tests for any timing logic that can be made pure.
@@ -55,7 +55,7 @@ QML module URI is `Backtimer`. QML files live at the project root, C++ in `src/`
 3. `RundownView`: `RundownHeader` + `ListView` of `RundownDelegate` + edit buttons (Add, Insert Above, Delete, Move Up/Down, Renumber). A row matching an item colour rule is filled with the rule's background and drawn in its text colour (cell boxes and the Big timer box a shade darker); selected shows as a 3 px blue border on such rows. The on-air row always has a 3 px red border (any row, coloured or not) plus the red bar on its left, and done rows fade toward the panel colour. `CellField` and `DigitEntryField` take `textColor` (default: dim when `dimmed`).
 4. `TransportBar`: Start / Pause / Resume (F5); with Shift held the same button is Stop while running, Reset (stop and select the first item) when stopped or paused (Shift+F5, and the face and colour change while Shift is down). Backup (F6), Next Item (F7). The Show menu calls `TransportBar.primaryAction()` / `shiftAction()`. The on-air bar's badge reads PAUSED (amber) while paused.
 
-Menus and keyboard shortcuts are in `AppMenuBar.qml`. File dialogs and the unsaved-changes prompt are in `FileActions.qml`. Both dialogs open in the folder of the last file opened or saved through one (QSettings `files/lastFolder`) if Preferences > Files > "Open in last used folder" is on (the default); otherwise, or before first use, in the default folder from Preferences (Documents if unset).
+Menus and keyboard shortcuts are in `AppMenuBar.qml`. File dialogs and the unsaved-changes prompt are in `FileActions.qml`. Both dialogs open in the folder of the last file opened or saved through one (QSettings `files/lastFolder`) if Preferences > Files > "Open in last used folder" is on (the default); otherwise, or before first use, in the default folder from Preferences (`~/Documents/Backtimer` if unset).
 
 ## Timing rules (do not change without asking)
 
@@ -104,14 +104,20 @@ Number and description cells use `CellField.qml` (ordinary text editing, commit 
 
 ## File format
 
+Rundowns are `.rundown` files (Backtimer's own document type; XML inside). Save As adds `.rundown`; Open also accepts the older `.xml` rundowns (same contents, no `version`); Save keeps whatever file was opened.
+
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
-<show start="18:00:00" end="18:30:00">
+<show version="1" start="18:00:00" end="18:30:00">
     <item number="1" length="00:30" bigTimer="true">Opening titles</item>
 </show>
 ```
 
-Read with QXmlStreamReader (unknown elements are skipped; `bigTimer` accepts true/1/yes). Written atomically with QSaveFile. Keep the format backwards-compatible: add attributes rather than renaming or removing them.
+Read with QXmlStreamReader (unknown elements are skipped; `bigTimer` accepts true/1/yes). Written atomically with QSaveFile. Keep the format backwards-compatible: add attributes rather than renaming or removing them. **`version`** (`RundownModel::FormatVersion`, now 1; missing = 1): bump it when a change means older Backtimers would lose information; a newer file still loads, with a warning (`loadWarning`) that saving may lose what this version doesn't know. Tests: `tst_rundownfile`.
+
+macOS: `cmake/Info.plist.in` exports the UTI `com.backtimer.rundown` (conforms to public.xml) and claims it as Owner, so Finder shows "Backtimer Rundown" and double-click opens Backtimer. Finder sends a `QFileOpenEvent`, not an argument: `OpenRequests` (`src/openrequests.*`) turns it into `requested(path)`, and Main.qml opens it through `FileActions.openRequested()` (unsaved-changes prompt included). No custom document icon yet.
+
+**App folder**: `~/Documents/Backtimer` is the default folder for Open / Save As (`Preferences.appFolder`; Preferences > Files can choose another). `main()` creates it at every start if it's missing (`src/appfolder.h`), and only then copies the bundled `examples/Example.rundown` (resource `:/examples/Example.rundown`) into it, so a deleted example isn't brought back. Because the app does this itself on first launch, an installer needs nothing extra; if one is built (pkg/dmg), it may also pre-create the folder with the example, but must never overwrite an existing folder or file.
 
 ## Removed on purpose
 
