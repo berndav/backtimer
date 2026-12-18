@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.21)
+project(svgrender LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+find_package(Qt6 REQUIRED COMPONENTS Gui Svg)
+qt_add_executable(svgrender main.cpp)
+target_link_libraries(svgrender PRIVATE Qt6::Gui Qt6::Svg)
+set_target_properties(svgrender PROPERTIES MACOSX_BUNDLE FALSE)
