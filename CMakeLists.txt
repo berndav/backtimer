@@ -57,6 +57,8 @@ qt_add_qml_module(appBacktimer
         src/keystate.cpp
         src/sessionlog.h
         src/sessionlog.cpp
+        src/appstyle.h
+        src/appstyle.cpp
         src/ntpclient.h
         src/ntpclient.cpp
         src/timecode.h

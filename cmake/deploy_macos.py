@@ -23,8 +23,10 @@ import subprocess
 import sys
 import tempfile
 
-# Controls styles Backtimer never uses (it forces Fusion; dialogs are native).
-UNUSED_STYLES = ("Material", "Imagine", "Universal", "FluentWinUI3", "Windows", "iOS", "macOS")
+# Controls styles Backtimer never offers (Preferences > General > Style offers
+# Basic, Fusion, Imagine, Material and Universal: see src/appstyle.cpp).
+UNUSED_STYLES = ("FluentWinUI3", "Windows", "iOS", "macOS")
+OFFERED_STYLES = ("Basic", "Fusion", "Imagine", "Material", "Universal")
 # Plugins to keep: directory -> file names (None = all in the directory).
 KEEP_PLUGINS = {
     "platforms": ["libqcocoa.dylib"],
@@ -38,13 +40,13 @@ def run(*args, **kw):
 
 
 def app_qml_dir(source_dir, scan):
-    """The app's own QML (not tests or build folders), plus the Fusion style
-    main.cpp sets, in a scratch folder for macdeployqt and qmlimportscanner."""
+    """The app's own QML (not tests or build folders), plus the styles the user
+    can choose, in a scratch folder for macdeployqt and qmlimportscanner."""
     for name in os.listdir(source_dir):
         if name.endswith(".qml"):
             shutil.copy(os.path.join(source_dir, name), scan)
     with open(os.path.join(scan, "_Style.qml"), "w") as f:
-        f.write("import QtQuick\nimport QtQuick.Controls.Fusion\nItem {}\n")
+        f.write("import QtQuick\n" + "".join("import QtQuick.Controls.%s\n" % s for s in OFFERED_STYLES) + "Item {}\n")
     return scan
 
 

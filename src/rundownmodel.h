@@ -26,6 +26,7 @@ class RundownModel : public QAbstractListModel
     Q_PROPERTY(QString startTime READ startTimeText NOTIFY timingChanged)
     Q_PROPERTY(QString endTime READ endTimeText NOTIFY timingChanged)
     Q_PROPERTY(QString fileName READ fileName NOTIFY fileChanged)
+    Q_PROPERTY(QString filePath READ filePath NOTIFY fileChanged)
     Q_PROPERTY(bool hasFile READ hasFile NOTIFY fileChanged)
     Q_PROPERTY(bool modified READ isModified NOTIFY modifiedChanged)
     Q_PROPERTY(QString lastError READ lastError NOTIFY lastErrorChanged)

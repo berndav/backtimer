@@ -123,6 +123,8 @@ Item {
         }
         onRejected: {
             SessionLog.action(qsTr("Save As: cancelled"))
+            if (root.pendingAction === "quit")
+                AppStyle.cancelRestart()
             root.pendingAction = ""
         }
     }
@@ -145,6 +147,8 @@ Item {
                 break
             default:
                 SessionLog.action(qsTr("Unsaved changes: Cancel"))
+                if (root.pendingAction === "quit")
+                    AppStyle.cancelRestart()
                 root.pendingAction = ""
             }
         }

@@ -142,6 +142,46 @@ ApplicationWindow {
                     text: qsTr("GENERAL")
                 }
 
+                RowLayout {
+                    spacing: 12
+
+                    Label {
+                        text: qsTr("Style")
+                    }
+
+                    ComboBox {
+                        id: styleBox
+                        Layout.preferredWidth: 200
+                        model: AppStyle.styles
+                        currentIndex: styleBox.count > 0 ? styleBox.find(AppStyle.chosen) : -1
+                        onActivated: AppStyle.chosen = styleBox.currentText
+                    }
+
+                    Button {
+                        text: qsTr("Restart Now")
+                        visible: AppStyle.restartNeeded
+                        // Never mid-show.
+                        enabled: !root.clock.running
+                        onClicked: AppStyle.requestRestart()
+                    }
+                }
+
+                Label {
+                    Layout.maximumWidth: 520
+                    wrapMode: Text.Wrap
+                    color: AppStyle.restartNeeded ? Theme.under : Theme.textDim
+                    // Only Fusion and Basic follow the app's colours; the others
+                    // bring their own (buttons lose their green / red / amber).
+                    readonly property string caveat: ["Fusion", "Basic"].includes(AppStyle.chosen) ? ""
+                        : qsTr("\nNot adapted to Backtimer yet: some colours (transport buttons, fields, item colours) may be wrong or hard to read.")
+                    text: (!AppStyle.restartNeeded
+                           ? qsTr("The look of buttons, lists and fields. Fusion is the default; Backtimer was designed with it.")
+                           : root.clock.running
+                             ? qsTr("%1 is used from the next start. Stop the show to restart now.").arg(AppStyle.chosen)
+                             : qsTr("%1 is used from the next start, or restart now (you'll be asked to save any changes).").arg(AppStyle.chosen))
+                          + caveat
+                }
+
                 CheckBox {
                     text: qsTr("Show tooltips")
                     checked: Preferences.showTooltips

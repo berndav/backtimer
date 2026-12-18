@@ -3,9 +3,11 @@
 #include <QGuiApplication>
 #include <QPalette>
 #include <QQmlApplicationEngine>
-#include <QQuickStyle>
 
+#include "appstyle.h"
 #include "sessionlog.h"
+
+#include <QProcess>
 
 static QPalette darkPalette()
 {
@@ -54,7 +56,7 @@ int main(int argc, char *argv[])
     if (QFontDatabase::addApplicationFont(QStringLiteral(":/fonts/DSEG7Classic-Bold.ttf")) < 0)
         qWarning("Could not load the seven-segment timecode font");
 
-    QQuickStyle::setStyle(QStringLiteral("Fusion"));
+    AppStyle::apply(); // Preferences > General > Style (Fusion by default)
     QGuiApplication::setPalette(darkPalette());
 
     QQmlApplicationEngine engine;
@@ -63,5 +65,14 @@ int main(int argc, char *argv[])
         [] { QCoreApplication::exit(-1); }, Qt::QueuedConnection);
     engine.loadFromModule("Backtimer", "Main");
 
-    return app.exec();
+    const int result = app.exec();
+    // Preferences > General > Restart: start again with the new style.
+    AppStyle *style = AppStyle::instance();
+    if (result == 0 && style->restartRequested()) {
+        QStringList args;
+        if (!style->reopenPath().isEmpty())
+            args << style->reopenPath();
+        QProcess::startDetached(QCoreApplication::applicationFilePath(), args);
+    }
+    return result;
 }

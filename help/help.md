@@ -169,6 +169,7 @@ Open it from **Edit > Preferences…** (⌘, on Mac). It opens in its own window
 
 ### General
 
+- **Style**: the look of buttons, lists and fields. **Fusion** is the default and the one Backtimer was designed with; **Basic** also keeps Backtimer's colours. **Material**, **Universal** and **Imagine** are there to try, but they bring their own colours, so the Start/Pause button, fields and item colours may look wrong or be hard to read. A new style is used from the next start; **Restart Now** restarts straight away (you're asked to save any changes first, and it can't be used while the show is running). The open rundown is reopened.
 - **Show tooltips**: the hints that appear when the mouse rests on a time field or button. A hint is never shown over a time field you are typing in.
 
 ### Time Source

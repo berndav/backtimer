@@ -72,6 +72,17 @@ ApplicationWindow {
         if (showRundown.modified && !window.closeConfirmed) {
             close.accepted = false
             fileActions.requestQuit()
+            return
+        }
+        // Really closing: a restart (style change) reopens this rundown.
+        AppStyle.reopenPath = showRundown.filePath
+    }
+
+    // Preferences > General > Restart: quit the usual way, then main() restarts.
+    Connections {
+        target: AppStyle
+        function onRestartAsked() {
+            window.close()
         }
     }
 
