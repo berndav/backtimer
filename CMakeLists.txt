@@ -43,6 +43,7 @@ qt_add_qml_module(appBacktimer
         TimecodeInputSettings.qml
         HelpWindow.qml
         Hint.qml
+        Caption.qml
         Tooltips.qml
     SOURCES
         src/helptext.h
@@ -99,6 +100,8 @@ target_link_libraries(appBacktimer PRIVATE
 
 # MIDI timecode input (CoreMIDI, macOS only for now)
 if(APPLE)
+    # Drop unreferenced code (mostly from the statically linked AJA library).
+    target_link_options(appBacktimer PRIVATE "-Wl,-dead_strip")
     target_sources(appBacktimer PRIVATE src/midimtcinput.h src/midimtcinput.cpp)
     target_link_libraries(appBacktimer PRIVATE "-framework CoreMIDI" "-framework CoreFoundation")
 endif()
@@ -147,6 +150,21 @@ install(TARGETS appBacktimer
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
+
+# Distributable app (macOS): cmake --build <dir> --target deploy
+# -> <dir>/deploy/Backtimer.app, self-contained and trimmed (cmake/deploy_macos.py).
+if(APPLE)
+    find_package(Python3 COMPONENTS Interpreter)
+    if(Python3_FOUND)
+        add_custom_target(deploy
+            COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/cmake/deploy_macos.py"
+                "$<TARGET_BUNDLE_DIR:appBacktimer>" "${CMAKE_BINARY_DIR}/deploy"
+                "${CMAKE_SOURCE_DIR}" "${QT6_INSTALL_PREFIX}"
+            DEPENDS appBacktimer
+            COMMENT "Deploying a trimmed Backtimer.app to ${CMAKE_BINARY_DIR}/deploy"
+            VERBATIM)
+    endif()
+endif()
 
 # Unit tests: cmake --build <dir> --target tst_timecode && ctest --test-dir <dir>
 find_package(Qt6 6.5 COMPONENTS Test)

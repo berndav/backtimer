@@ -199,11 +199,6 @@ QString RundownModel::endTimeText() const
     return TimeUtil::formatClock(m_end);
 }
 
-QString RundownModel::showLengthText() const
-{
-    return TimeUtil::formatSpan(showLengthSeconds());
-}
-
 // Backtime = the time of day an item must start for the show to finish on time.
 QString RundownModel::backtimeText(int row) const
 {

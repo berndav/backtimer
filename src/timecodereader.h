@@ -27,9 +27,6 @@ class TimecodeReader : public QObject
     Q_PROPERTY(bool enabled READ isEnabled WRITE setEnabled NOTIFY enabledChanged)
     Q_PROPERTY(Status status READ status NOTIFY statusChanged)
     Q_PROPERTY(QString text READ text NOTIFY textChanged)
-    Q_PROPERTY(int nominalRate READ nominalRate NOTIFY rateChanged)
-    Q_PROPERTY(bool dropFrame READ dropFrame NOTIFY rateChanged)
-    Q_PROPERTY(bool pulldown READ pulldown NOTIFY rateChanged)
     Q_PROPERTY(QString rateText READ rateText NOTIFY rateChanged)
 
     // Input selection, saved in QSettings tc/input, tc/device, tc/channel.
@@ -56,9 +53,6 @@ public:
 
     Status status() const { return Status(m_tracker.status()); }
     QString text() const { return m_text; } // hh:mm:ss:ff, empty with no time
-    int nominalRate() const { return m_tracker.nominalRate(); }
-    bool dropFrame() const { return m_tracker.dropFrame(); }
-    bool pulldown() const { return m_tracker.pulldown(); }
     QString rateText() const; // "25", "24", "30 DF", "30 NDF"
 
     bool hasTime() const { return m_tracker.hasTime(); }
@@ -76,9 +70,6 @@ public:
 
     Q_INVOKABLE void refreshDevices();
     static QString inputTypeName(int type);
-
-    // For an input that has no timestamp of its own: the frame starts now.
-    Q_INVOKABLE void feedFrame(int hours, int minutes, int seconds, int frames, bool dropFlag);
 
 signals:
     void enabledChanged();

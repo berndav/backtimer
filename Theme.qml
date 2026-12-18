@@ -2,6 +2,8 @@ pragma Singleton
 import QtQuick
 
 QtObject {
+    id: root
+
     readonly property color background: "#121417"
     readonly property color panel: "#1c1f23"
     readonly property color panelAlt: "#202429"
@@ -42,12 +44,16 @@ QtObject {
                                      : Qt.platform.os === "osx" ? "Menlo"
                                      : "DejaVu Sans Mono"
 
+    // Remaining time: amber from 10 s, red once overrunning.
+    function remainingColor(clock) {
+        return clock.overrun ? root.over : clock.remainingSeconds <= 10 ? root.under : root.text
+    }
+
     readonly property int spacing: 8
     readonly property int cellPadding: 6
     readonly property int rowHeight: 38
-    // Extra right padding on time fields: clicking there (right of the last
-    // digit) starts calculator-style entry. Length labels use it too so the
-    // length column lines up.
+    // Room for the ▲▼ arrows on the right of item lengths. The header and the
+    // on-air bar pad their length column by the same amount so it lines up.
     readonly property int lengthInset: 16
 
     // Column widths shared by the header, the rows and the on-air bar

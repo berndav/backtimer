@@ -10,9 +10,7 @@ Rectangle {
     required property ShowClock clock
 
     readonly property bool live: clock.running
-    readonly property color remainingColor: clock.overrun ? Theme.over
-                                          : clock.remainingSeconds <= 10 ? Theme.under
-                                          : Theme.text
+    readonly property color remainingColor: Theme.remainingColor(root.clock)
 
     implicitHeight: 54
     radius: 4

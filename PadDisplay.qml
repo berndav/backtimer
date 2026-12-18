@@ -19,7 +19,6 @@ Rectangle {
 
     Label {
         anchors.top: parent.top
-        //anchors.left: parent.left
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.margins: 8
         // Shrinks to fit when the panel narrows (TimingBox keeps its full width).
@@ -52,15 +51,4 @@ Rectangle {
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
     }
-
-    // Label {
-    //     anchors.bottom: parent.bottom
-    //     anchors.horizontalCenter: parent.horizontalCenter
-    //     anchors.bottomMargin: 6
-    //     text: root.clock.running
-    //           ? qsTr("Live · projected end %1").arg(root.clock.projectedEndText)
-    //           : qsTr("Planned · items end %1").arg(root.clock.projectedEndText)
-    //     color: Theme.textDim
-    //     font.pixelSize: 11
-    // }
 }

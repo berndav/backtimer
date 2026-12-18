@@ -40,17 +40,30 @@ ApplicationWindow {
         view: rundownView
         transport: transportBar
         onQuitRequested: window.close()
-        onPreferencesRequested: preferencesWindow.showPreferences()
-        onHelpRequested: helpWindow.showHelp()
+        onPreferencesRequested: {
+            preferencesLoader.active = true
+            preferencesLoader.item.showPreferences()
+        }
+        onHelpRequested: {
+            helpLoader.active = true
+            helpLoader.item.showHelp()
+        }
     }
 
-    PreferencesWindow {
-        id: preferencesWindow
-        clock: showClock
+    // Preferences and Help are only built the first time they're opened, so
+    // they cost nothing at start-up; after that they're kept (and reopen fast).
+    Loader {
+        id: preferencesLoader
+        active: false
+        sourceComponent: PreferencesWindow {
+            clock: showClock
+        }
     }
 
-    HelpWindow {
-        id: helpWindow
+    Loader {
+        id: helpLoader
+        active: false
+        sourceComponent: HelpWindow {}
     }
 
     onClosing: function (close) {
