@@ -13,6 +13,8 @@ RowLayout {
     property string fontFamily
     property bool showFont: true
     property string sampleText: "18:00:00"
+    // Installed font families, listed once by PreferencesWindow for every row.
+    property var fontFamilies: []
 
     signal chooseRequested()
     signal fontChosen(string family)
@@ -47,7 +49,7 @@ RowLayout {
         id: fontBox
         Layout.preferredWidth: 200
         visible: root.showFont
-        model: Qt.fontFamilies()
+        model: root.fontFamilies
         // count makes this re-run once the model is loaded (find() alone isn't tracked).
         currentIndex: fontBox.count > 0 ? fontBox.find(root.fontFamily) : -1
         onActivated: root.fontChosen(fontBox.currentText)

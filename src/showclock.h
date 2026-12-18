@@ -35,10 +35,6 @@ class ShowClock : public QObject
     Q_PROPERTY(QString currentDescription READ currentDescription NOTIFY currentItemChanged)
     Q_PROPERTY(QString currentLengthText READ currentLengthText NOTIFY currentItemChanged)
     Q_PROPERTY(bool currentBigTimer READ currentBigTimer NOTIFY currentItemChanged)
-    Q_PROPERTY(bool hasNext READ hasNext NOTIFY currentItemChanged)
-    Q_PROPERTY(QString nextNumber READ nextNumber NOTIFY currentItemChanged)
-    Q_PROPERTY(QString nextDescription READ nextDescription NOTIFY currentItemChanged)
-    Q_PROPERTY(QString nextLengthText READ nextLengthText NOTIFY currentItemChanged)
 
     Q_PROPERTY(QString timeOfDay READ timeOfDay NOTIFY ticked)
     Q_PROPERTY(int remainingSeconds READ remainingSeconds NOTIFY ticked)
@@ -46,7 +42,6 @@ class ShowClock : public QObject
     Q_PROPERTY(bool overrun READ isOverrun NOTIFY ticked)
     Q_PROPERTY(int padSeconds READ padSeconds NOTIFY ticked)
     Q_PROPERTY(QString padText READ padText NOTIFY ticked)
-    Q_PROPERTY(QString projectedEndText READ projectedEndText NOTIFY ticked)
     Q_PROPERTY(TimeToMode timeToMode READ timeToMode NOTIFY ticked)
     Q_PROPERTY(QString timeToText READ timeToText NOTIFY ticked)
 
@@ -87,10 +82,6 @@ public:
     QString currentDescription() const;
     QString currentLengthText() const;
     bool currentBigTimer() const;
-    bool hasNext() const;
-    QString nextNumber() const;
-    QString nextDescription() const;
-    QString nextLengthText() const;
 
     QString timeOfDay() const;
     int remainingSeconds() const;
@@ -98,7 +89,6 @@ public:
     bool isOverrun() const;
     int padSeconds() const;
     QString padText() const;
-    QString projectedEndText() const;
     TimeToMode timeToMode() const;
     QString timeToText() const;
 

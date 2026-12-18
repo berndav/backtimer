@@ -337,29 +337,6 @@ bool ShowClock::currentBigTimer() const
     return it && it->bigTimer;
 }
 
-bool ShowClock::hasNext() const
-{
-    return m_running && itemAt(currentIndex() + 1) != nullptr;
-}
-
-QString ShowClock::nextNumber() const
-{
-    const ShowItem *it = m_running ? itemAt(currentIndex() + 1) : nullptr;
-    return it ? it->number : QString();
-}
-
-QString ShowClock::nextDescription() const
-{
-    const ShowItem *it = m_running ? itemAt(currentIndex() + 1) : nullptr;
-    return it ? it->description : QString();
-}
-
-QString ShowClock::nextLengthText() const
-{
-    const ShowItem *it = m_running ? itemAt(currentIndex() + 1) : nullptr;
-    return it ? TimeUtil::formatLength(it->seconds) : QString();
-}
-
 // --------------------------------------------------------------- timing
 
 QString ShowClock::timeOfDay() const
@@ -409,12 +386,7 @@ int ShowClock::padSeconds() const
 
 QString ShowClock::padText() const
 {
-    return TimeUtil::formatSpan(padSeconds(), true);
-}
-
-QString ShowClock::projectedEndText() const
-{
-    return m_rundown ? TimeUtil::formatClock(projectedEnd().time()) : QString();
+    return TimeUtil::formatSpan(padSeconds());
 }
 
 QDateTime ShowClock::projectedEnd() const

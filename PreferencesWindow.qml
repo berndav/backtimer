@@ -18,6 +18,9 @@ ApplicationWindow {
     // Which Preferences colour property the colour dialog is editing.
     property string editingKey
 
+    // Listed once (it's slow) and shared by the font lists in Appearance.
+    readonly property var fontFamilies: Qt.fontFamilies()
+
     readonly property var sections: [qsTr("General"), qsTr("Time Source"), qsTr("Appearance"), qsTr("Item Colours"), qsTr("Files")]
 
     // Item colour rule being edited by the colour dialog (-1: none) and which
@@ -97,13 +100,6 @@ ApplicationWindow {
         onAccepted: Preferences.defaultFolder = folderDialog.selectedFolder
     }
 
-    component SectionLabel: Label {
-        color: Theme.textDim
-        font.pixelSize: 11
-        font.bold: true
-        font.letterSpacing: 1
-    }
-
     RowLayout {
         anchors.fill: parent
         spacing: 0
@@ -142,7 +138,7 @@ ApplicationWindow {
             ColumnLayout {
                 spacing: 14
 
-                SectionLabel {
+                Caption {
                     text: qsTr("GENERAL")
                 }
 
@@ -169,7 +165,7 @@ ApplicationWindow {
             ColumnLayout {
                 spacing: 14
 
-                SectionLabel {
+                Caption {
                     text: qsTr("TIME OF DAY SOURCE")
                 }
 
@@ -197,7 +193,7 @@ ApplicationWindow {
                     }
                 }
 
-                SectionLabel {
+                Caption {
                     Layout.topMargin: 6
                     text: qsTr("TIMECODE INPUT")
                 }
@@ -206,7 +202,7 @@ ApplicationWindow {
                     reader: root.clock.timecode
                 }
 
-                SectionLabel {
+                Caption {
                     Layout.topMargin: 6
                     text: qsTr("NTP")
                 }
@@ -235,7 +231,7 @@ ApplicationWindow {
             ColumnLayout {
                 spacing: 14
 
-                SectionLabel {
+                Caption {
                     text: qsTr("TIME OF DAY")
                 }
 
@@ -262,6 +258,7 @@ ApplicationWindow {
                             required property var modelData
                             name: modelData.name
                             sampleText: modelData.sample
+                            fontFamilies: root.fontFamilies
                             swatch: Preferences[modelData.colorKey]
                             fontFamily: Preferences[modelData.fontKey]
                             // "Timecode lost" uses the timecode font; only its colour is separate.
@@ -286,7 +283,7 @@ ApplicationWindow {
             ColumnLayout {
                 spacing: 14
 
-                SectionLabel {
+                Caption {
                     text: qsTr("ITEM COLOURS")
                 }
 
@@ -398,7 +395,7 @@ ApplicationWindow {
             ColumnLayout {
                 spacing: 14
 
-                SectionLabel {
+                Caption {
                     text: qsTr("OPEN AND SAVE")
                 }
 
@@ -451,7 +448,7 @@ ApplicationWindow {
                           : qsTr("Open and Save As always start in the default folder.")
                 }
 
-                SectionLabel {
+                Caption {
                     Layout.topMargin: 6
                     text: qsTr("SESSION LOG")
                 }

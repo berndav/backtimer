@@ -20,9 +20,9 @@ import Backtimer
 // zeroes that digit, Delete zeroes the digit under the cursor. Left/Right move
 // the cursor; "." jumps to the next part.
 //
-// PART (double-click on hh, mm or ss). Only that part changes: each digit
-// enters at its right and pushes its first digit out (30, type 4 -> 04, type
-// 5 -> 45). Backspace shifts it right, Delete sets it to 00. Left/Right or "."
+// PART (double-click on hh, mm or ss). Only that part changes: the first
+// digit replaces it (18, type 9 -> 09), then each digit enters at its right
+// and pushes its first digit out (type 5 -> 95). Backspace shifts it right, Delete sets it to 00. Left/Right or "."
 // move to the neighbouring part.
 //
 // Everywhere: Up/Down and the mouse wheel (only while the field has focus, so
@@ -59,6 +59,7 @@ TextField {
     property string editText: ""        // uncommitted value shown while editing
     property var parts: [""]            // whole-field mode: digits typed per part ("." starts a new one)
     property bool calcFresh: true       // whole-field mode: next digit replaces the value
+    property bool sectionFresh: true    // part mode: next digit replaces the (highlighted) part
 
     readonly property int spinWidth: Theme.lengthInset
     readonly property int spinHeight: 13
@@ -113,6 +114,7 @@ TextField {
     function enterSection(index) {
         root.section = Math.max(0, Math.min(root.sectionCount() - 1, index))
         root.mode = "section"
+        root.sectionFresh = true
         Qt.callLater(root.applySelection)
     }
 
@@ -254,7 +256,11 @@ TextField {
         const p = sectionParts()
         if (p.k < 0)
             return
-        p.parts[p.k] = (p.parts[p.k].padStart(2, "0") + d).slice(-2)
+        // The first digit replaces the highlighted part (it starts from 00);
+        // later ones push in from the right.
+        const base = root.sectionFresh ? "00" : p.parts[p.k].padStart(2, "0")
+        p.parts[p.k] = (base + d).slice(-2)
+        root.sectionFresh = false
         root.setEdit(p.parts.join(":"))
     }
 
@@ -263,6 +269,7 @@ TextField {
         if (p.k < 0)
             return
         p.parts[p.k] = ("0" + p.parts[p.k].padStart(2, "0")).slice(0, 2)
+        root.sectionFresh = false
         root.setEdit(p.parts.join(":"))
     }
 
@@ -271,6 +278,7 @@ TextField {
         if (p.k < 0)
             return
         p.parts[p.k] = "00"
+        root.sectionFresh = false
         root.setEdit(p.parts.join(":"))
     }
 

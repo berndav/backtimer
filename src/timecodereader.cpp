@@ -31,7 +31,8 @@ TimecodeReader::TimecodeReader(QObject *parent)
         m_inputType = types.first();
     m_device = settings.value(DeviceKey).toString();
     m_channel = qMax(0, settings.value(ChannelKey, 0).toInt());
-    refreshDevices();
+    // Devices are listed when the input starts (restartInput) or Preferences
+    // opens, not here: listing loads the audio/MIDI/video back ends.
 }
 
 TimecodeReader::~TimecodeReader()
@@ -200,11 +201,6 @@ void TimecodeReader::restartInput()
 }
 
 // ---------------------------------------------------------------- frames
-
-void TimecodeReader::feedFrame(int hours, int minutes, int seconds, int frames, bool dropFlag)
-{
-    onFrame(hours, minutes, seconds, frames, dropFlag, monoNowNs());
-}
 
 void TimecodeReader::onFrame(int hours, int minutes, int seconds, int frames, bool dropFlag, qint64 startNs)
 {

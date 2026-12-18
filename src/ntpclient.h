@@ -26,8 +26,6 @@ class NtpClient : public QObject
     Q_PROPERTY(bool enabled READ isEnabled WRITE setEnabled NOTIFY enabledChanged)
     Q_PROPERTY(Status status READ status NOTIFY statusChanged)
     Q_PROPERTY(qint64 offsetMs READ offsetMs NOTIFY offsetChanged)
-    Q_PROPERTY(int delayMs READ delayMs NOTIFY offsetChanged)
-    Q_PROPERTY(QDateTime lastSync READ lastSync NOTIFY offsetChanged)
 
 public:
     enum Status {
@@ -50,10 +48,6 @@ public:
 
     Status status() const { return m_status; }
     qint64 offsetMs() const { return m_offsetMs; }
-    int delayMs() const { return m_delayMs; }
-    QDateTime lastSync() const { return m_lastSync; }
-
-    Q_INVOKABLE void resync();
 
 signals:
     void serverChanged();
@@ -68,6 +62,7 @@ private:
     };
 
     void restart();
+    void resync();
     void sendRequest();
     void onReadyRead();
     void onTimeout();

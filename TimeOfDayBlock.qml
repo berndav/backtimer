@@ -124,13 +124,9 @@ ColumnLayout {
         }
 
         // Right-aligned, above the right edge of the digits.
-        Label {
+        Caption {
             Layout.alignment: Qt.AlignTop
             text: qsTr("TIME OF DAY")
-            color: Theme.textDim
-            font.pixelSize: 11
-            font.bold: true
-            font.letterSpacing: 1
         }
     }
 

@@ -61,7 +61,9 @@ Item {
             wait(400)
             compare(f.mode, "section"); compare(f.section, 2)
             keyClick(Qt.Key_9)
-            compare(f.text, "89:30:00") // the digit enters at the right of the part: 18 -> 89
+            compare(f.text, "09:30:00")     // the first digit replaces the part: 18 -> 09
+            keyClick(Qt.Key_5)
+            compare(f.text, "95:30:00")     // then digits push in from the right
         }
 
         function test_tooltipNeverOverField() {

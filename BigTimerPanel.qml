@@ -18,9 +18,7 @@ Item {
     }
 
     readonly property bool showBig: clock.running && clock.currentBigTimer
-    readonly property color countdownColor: clock.overrun ? Theme.over
-                                          : clock.remainingSeconds <= 10 ? Theme.under
-                                          : Theme.text
+    readonly property color countdownColor: Theme.remainingColor(root.clock)
 
     implicitHeight: Math.max(150, timingBox.implicitHeight)
 
@@ -39,19 +37,15 @@ Item {
                 anchors.fill: parent
                 visible: root.showBig
                 radius: 6
-                color: "black" //root.clock.overrun ? Theme.onAirSoft : Theme.panel
+                color: "black"
                 border.color: root.countdownColor
                 border.width: 2
 
-                Label {
+                Caption {
                     anchors.top: parent.top
                     anchors.left: parent.left
                     anchors.margins: 8
                     text: root.clock.overrun ? qsTr("OVERRUN") : qsTr("REMAINING")
-                    color: Theme.textDim
-                    font.pixelSize: 11
-                    font.bold: true
-                    font.letterSpacing: 1
                 }
 
                 Label {
@@ -75,13 +69,12 @@ Item {
                 anchors.fill: parent
                 visible: !root.showBig
                 radius: 6
-                color: "black" //Theme.background
+                color: "black"
                 border.color: Theme.border
 
                 Label {
                     anchors.bottom: parent.bottom
                     anchors.horizontalCenter: parent.horizontalCenter
-                    //anchors.centerIn: parent
                     text: root.clock.running ? qsTr("Large timer off for this item")
                                              : qsTr("Large timer")
                     color: Theme.textDim

@@ -7,24 +7,19 @@
 
 namespace TimeUtil {
 
-// "mm:ss" with unbounded minutes (e.g. 75:00). Used for item lengths and countdowns.
-inline QString formatMinSec(qint64 secs, bool withSign = false)
+// "mm:ss" with unbounded minutes (e.g. 75:00), of the magnitude.
+inline QString formatMinSec(qint64 secs)
 {
-    const bool negative = secs < 0;
-    const qint64 a = negative ? -secs : secs;
-    QString s = QStringLiteral("%1:%2")
-                    .arg(a / 60, 2, 10, QLatin1Char('0'))
-                    .arg(a % 60, 2, 10, QLatin1Char('0'));
-    if (negative)
-        s.prepend(QLatin1Char('-'));
-    else if (withSign)
-        s.prepend(QLatin1Char('+'));
-    return s;
+    const qint64 a = secs < 0 ? -secs : secs;
+    return QStringLiteral("%1:%2")
+        .arg(a / 60, 2, 10, QLatin1Char('0'))
+        .arg(a % 60, 2, 10, QLatin1Char('0'));
 }
 
-// Item lengths and countdowns: "mm:ss" under an hour, "h:mm:ss" from an hour up
-// (so 75 minutes is 1:15:00, not 75:00). Never negative; callers add any sign.
-inline QString formatLength(qint64 secs)
+// "h:mm:ss" when an hour or more, otherwise "mm:ss", of the magnitude: no
+// sign. Used for totals, the pad (whose panel says UNDER / OVER instead) and
+// the time-to clock.
+inline QString formatSpan(qint64 secs)
 {
     const qint64 a = secs < 0 ? -secs : secs;
     if (a < 3600)
@@ -35,25 +30,11 @@ inline QString formatLength(qint64 secs)
         .arg(a % 60, 2, 10, QLatin1Char('0'));
 }
 
-// "h:mm:ss" when an hour or more, otherwise "mm:ss". Used for totals and pad.
-inline QString formatSpan(qint64 secs, bool withSign = false)
+// Item lengths and countdowns: the same format (75 minutes is 1:15:00, not
+// 75:00). Never negative; callers add any sign.
+inline QString formatLength(qint64 secs)
 {
-    const bool negative = secs < 0;
-    const qint64 a = negative ? -secs : secs;
-    QString s;
-    if (a >= 3600) {
-        s = QStringLiteral("%1:%2:%3")
-                .arg(a / 3600)
-                .arg((a % 3600) / 60, 2, 10, QLatin1Char('0'))
-                .arg(a % 60, 2, 10, QLatin1Char('0'));
-    } else {
-        s = formatMinSec(a);
-    }
-    // if (negative)
-    //     s.prepend(QLatin1Char('-'));
-    // else if (withSign && a > 0)
-    //     s.prepend(QLatin1Char('+'));
-    return s;
+    return formatSpan(secs);
 }
 
 // Positional "a:b:c" -> a*3600 + b*60 + c (or "b:c", or "c"). Fields may

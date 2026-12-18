@@ -35,6 +35,13 @@ static QPalette darkPalette()
 
 int main(int argc, char *argv[])
 {
+#ifdef Q_OS_MACOS
+    // Qt Multimedia's own macOS back end (AVFoundation / Core Audio) is all the
+    // LTC audio input needs; without this Qt picks FFmpeg, which adds ~36 MB of
+    // libraries to the app and loads them when audio devices are listed.
+    if (!qEnvironmentVariableIsSet("QT_MEDIA_BACKEND"))
+        qputenv("QT_MEDIA_BACKEND", "darwin");
+#endif
     QGuiApplication app(argc, argv);
     QGuiApplication::setApplicationName(QStringLiteral("Backtimer"));
     QGuiApplication::setOrganizationName(QStringLiteral("Backtimer"));

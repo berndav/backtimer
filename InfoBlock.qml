@@ -16,13 +16,9 @@ ColumnLayout {
 
     spacing: 2
 
-    Label {
+    Caption {
         Layout.alignment: root.alignment
         text: root.title
-        color: Theme.textDim
-        font.pixelSize: 11
-        font.bold: true
-        font.letterSpacing: 1
     }
 
     Label {

@@ -22,14 +22,10 @@ class RundownModel : public QAbstractListModel
     QML_NAMED_ELEMENT(Rundown)
 
     Q_PROPERTY(int count READ count NOTIFY countChanged)
-    Q_PROPERTY(int totalSeconds READ totalSeconds NOTIFY timingChanged)
     Q_PROPERTY(QString totalText READ totalText NOTIFY timingChanged)
     Q_PROPERTY(QString startTime READ startTimeText NOTIFY timingChanged)
     Q_PROPERTY(QString endTime READ endTimeText NOTIFY timingChanged)
-    Q_PROPERTY(QString showLengthText READ showLengthText NOTIFY timingChanged)
-    Q_PROPERTY(int plannedPadSeconds READ plannedPadSeconds NOTIFY timingChanged)
     Q_PROPERTY(QString fileName READ fileName NOTIFY fileChanged)
-    Q_PROPERTY(QString filePath READ filePath NOTIFY fileChanged)
     Q_PROPERTY(bool hasFile READ hasFile NOTIFY fileChanged)
     Q_PROPERTY(bool modified READ isModified NOTIFY modifiedChanged)
     Q_PROPERTY(QString lastError READ lastError NOTIFY lastErrorChanged)
@@ -66,7 +62,6 @@ public:
     QString totalText() const;
     QString startTimeText() const;
     QString endTimeText() const;
-    QString showLengthText() const;
     QString fileName() const;
     QString filePath() const { return m_filePath; }
     bool hasFile() const { return !m_filePath.isEmpty(); }
